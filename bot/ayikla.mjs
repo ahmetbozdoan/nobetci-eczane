@@ -18,6 +18,19 @@ function zaman(deger) {
   return typeof deger === 'string' && DILIMLI_ZAMAN.test(deger) && !Number.isNaN(Date.parse(deger)) ? deger : null;
 }
 
+// Görülen en uzun nöbet 24 saat. Yanlış yazılmış bitiş, eczaneyi günlerce nöbetçi göstermesin.
+const EN_UZUN_NOBET = 36 * 3600_000;
+
+function saatler(kayit) {
+  const saat = [kayit].flat()[0];
+  const baslangic = zaman(saat?.validFrom);
+  const bitis = zaman(saat?.validThrough);
+  const sure = Date.parse(bitis) - Date.parse(baslangic);
+  return sure > 0 && sure <= EN_UZUN_NOBET ? { baslangic, bitis } : null;
+}
+
+const sade = (ad) => ad.toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/[^a-z]/g, '');
+
 function konum(geo) {
   const enlem = Number(geo?.latitude);
   const boylam = Number(geo?.longitude);
@@ -40,7 +53,8 @@ export function ayikla(html, kod) {
   const bulunan = [];
   for (const [, govde] of html.matchAll(BLOK)) {
     try {
-      eczaneBul(JSON.parse(govde), bulunan);
+      // Metin içindeki ham satır sonu JSON'u bozar; boşluğa çevirmek anlamı değiştirmez.
+      eczaneBul(JSON.parse(govde.replace(/[\u0000-\u001f]/g, ' ')), bulunan);
     } catch {
       // Bozuk blok diğerlerini engellemesin; kayıt eksilirse denetim yakalar.
     }
@@ -49,10 +63,9 @@ export function ayikla(html, kod) {
   let atilan = 0;
   for (const e of bulunan) {
     const ad = metin(e.name);
-    const saat = [e.openingHoursSpecification].flat()[0];
-    const baslangic = zaman(saat?.validFrom);
-    const bitis = zaman(saat?.validThrough);
-    if (!ad || !baslangic || !bitis) {
+    const nobet = saatler(e.openingHoursSpecification);
+    const bolge = sade(metin(e.address?.addressRegion));
+    if (!ad || !nobet || (bolge && bolge !== kod)) {
       atilan++;
       continue;
     }
@@ -63,8 +76,7 @@ export function ayikla(html, kod) {
       adres: metin(e.address?.streetAddress),
       tel: metin(e.telephone) || null,
       ...konum(e.geo),
-      baslangic,
-      bitis,
+      ...nobet,
     });
   }
   return { eczaneler, atilan, telsiz: eczaneler.filter((e) => e.tel === null).length };

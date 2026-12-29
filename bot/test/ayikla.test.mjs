@@ -74,3 +74,27 @@ test('0,0 konumu null olur, kayıt kalır', () => {
 test('ld+json yoksa boş sonuç', () => {
   assert.deepEqual(ayikla('<html></html>', 'konya'), { eczaneler: [], atilan: 0, telsiz: 0 });
 });
+
+test('süresi imkânsız nöbet atılır, 24 saatlik kalır', () => {
+  const nobet = (validThrough) => ayikla(sayfa(kayit({
+    openingHoursSpecification: { validFrom: '2026-12-29T18:00:00+03:00', validThrough },
+  })), 'konya');
+  assert.equal(nobet('2027-12-30T08:30:00+03:00').atilan, 1);
+  assert.equal(nobet('2026-12-29T18:00:00+03:00').atilan, 1);
+  assert.equal(nobet('2026-12-29T08:30:00+03:00').atilan, 1);
+  assert.equal(nobet('2026-12-30T18:00:00+03:00').eczaneler.length, 1);
+});
+
+test('başka ilin kaydı atılır, yazım farkı ve boş il kabul edilir', () => {
+  const bolge = (addressRegion, kod) => ayikla(sayfa(kayit({ address: { addressLocality: 'x', addressRegion } })), kod);
+  assert.deepEqual(bolge('İstanbul', 'konya'), { eczaneler: [], atilan: 1, telsiz: 0 });
+  assert.equal(bolge('Hakkâri', 'hakkari').eczaneler.length, 1);
+  assert.equal(bolge('ŞANLIURFA', 'sanliurfa').eczaneler.length, 1);
+  assert.equal(bolge('Iğdır', 'igdir').eczaneler.length, 1);
+  assert.equal(bolge(undefined, 'konya').eczaneler.length, 1);
+});
+
+test('adresteki ham satır sonu bütün ili düşürmez', () => {
+  const ham = JSON.stringify(kayit()).replace('Bir Sk. 1', 'Bir Sk.\n1');
+  assert.equal(ayikla(sayfa(ham), 'konya').eczaneler[0].adres, 'Bir Sk. 1');
+});

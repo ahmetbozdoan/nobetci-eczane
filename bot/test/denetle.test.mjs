@@ -12,7 +12,9 @@ const sonuc = (n, { telsiz = 0, atilan = 0, ek = {} } = {}) => ({
   eczaneler: Array.from({ length: n }, (_, i) => ecz({ ad: `E${i}`, ...ek, ...(i < telsiz ? { tel: null } : {}) })),
   telsiz, atilan,
 });
-const once = (sonRet = null) => ({ guncellendi: null, sayilar: [10, 10, 10], ustUsteRet: 0, sonRet, eczaneler: [] });
+const once = (azSayi = null, eczaneler = [ecz()]) => ({
+  guncellendi: null, sayilar: [10, 10, 10], ustUsteRet: 0, sonRet: null, azSayi, eczaneler,
+});
 const KABUL = { kabul: true, neden: null };
 const ret = (neden) => ({ kabul: false, neden });
 
@@ -39,8 +41,15 @@ test('ortancanın yarısından az kayıt reddedilir, yarısı kabul edilir', () 
 });
 
 test('aynı düşük sayı ikinci kez gelirse kabul edilir', () => {
-  assert.deepEqual(denetle(sonuc(4), once({ neden: 'az', sayi: 4 }), AKSAM), KABUL);
-  assert.deepEqual(denetle(sonuc(2), once({ neden: 'az', sayi: 4 }), AKSAM), ret('az'));
+  assert.deepEqual(denetle(sonuc(4), once(4), AKSAM), KABUL);
+  assert.deepEqual(denetle(sonuc(2), once(4), AKSAM), ret('az'));
+});
+
+test('ikinci düşük sayı yakınsa ya da eski nöbet kalmadıysa kabul edilir', () => {
+  assert.deepEqual(denetle(sonuc(3), once(4), AKSAM), KABUL);
+  const bitmis = [ecz({ baslangic: '2026-12-28T19:00:00+03:00', bitis: '2026-12-29T08:30:00+03:00' })];
+  assert.deepEqual(denetle(sonuc(1), once(4, bitmis), AKSAM), KABUL);
+  assert.deepEqual(denetle(sonuc(1), once(null, bitmis), AKSAM), ret('az'));
 });
 
 test('iki eczaneli ilde bir telefonsuz kayıt ili düşürmez', () => {

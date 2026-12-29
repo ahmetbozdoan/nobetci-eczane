@@ -19,9 +19,13 @@ export function denetle({ eczaneler, atilan, telsiz }, onceki, simdi) {
   if (kusurlu >= 2 && kusurlu > (sayi + atilan) * 0.1) return ret('eksik');
 
   if (onceki?.sayilar.length && sayi < ortanca(onceki.sayilar) / 2) {
-    // Pazar ya da bayram sonrası düşüş gerçektir: aynı sayı ikinci kez gelince kabul edilir.
-    const dogrulandi = onceki.sonRet?.neden === 'az' && onceki.sonRet.sayi === sayi;
-    if (!dogrulandi) return ret('az');
+    // Pazar ya da bayram sonrası düşüş gerçektir. İkinci düşük sayı ilkine yakınsa ya da
+    // gösterecek eski nöbet kalmadıysa kabul edilir; yoksa il günlerce boş kalabilir.
+    const { azSayi } = onceki;
+    const ikinci = azSayi !== null;
+    const yakin = ikinci && Math.abs(sayi - azSayi) <= azSayi * 0.25;
+    const eskiBitti = !onceki.eczaneler.some((e) => suruyor(e, simdi));
+    if (!(yakin || (ikinci && eskiBitti))) return ret('az');
   }
   return { kabul: true, neden: null };
 }

@@ -7,7 +7,9 @@ import { denetle, birlestir, nobetGunu } from './denetle.mjs';
 import { cekIl, EngelHatasi } from './cek.mjs';
 
 const ISTEK_ARASI = 3000;
-const BOS_IL = { guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, eczaneler: [] };
+// İş akışının 20 dakikalık sınırından önce durup toplananı kaydetmek için.
+const SURE_SINIRI = 12 * 60_000;
+const BOS_IL = { guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [] };
 
 /** Makinenin saat diliminden bağımsız Türkiye saati: 2026-12-29T17:30:00+03:00 */
 const turkiye = (an) => `${new Date(an.getTime() + 3 * 3600_000).toISOString().slice(0, 19)}+03:00`;
@@ -28,10 +30,15 @@ export function eksikIller(durum, iller, simdi) {
 
 export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
   const yeni = { iller: { ...durum.iller } };
-  const ozet = { denenen: 0, kabul: [], ret: [], engellendi: false };
+  const ozet = { denenen: 0, kabul: [], ret: [], engellendi: false, sureDoldu: false };
+  const basla = simdi().getTime();
   const kodlar = mod === 'eksik' ? eksikIller(durum, iller, simdi()) : acikIller(iller);
 
   for (const kod of kodlar) {
+    if (simdi().getTime() - basla > SURE_SINIRI) {
+      ozet.sureDoldu = true;
+      break;
+    }
     if (ozet.denenen > 0) await bekle(ISTEK_ARASI);
     ozet.denenen++;
     const onceki = yeni.iller[kod] ?? BOS_IL;
@@ -54,11 +61,17 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
         sayilar: [...onceki.sayilar, sayi].slice(-7),
         ustUsteRet: 0,
         sonRet: null,
+        azSayi: null,
         eczaneler: birlestir(onceki.eczaneler, sonuc.eczaneler, an),
       };
     } else {
       ozet.ret.push({ kod, neden });
-      yeni.iller[kod] = { ...onceki, ustUsteRet: onceki.ustUsteRet + 1, sonRet: { neden, sayi } };
+      yeni.iller[kod] = {
+        ...onceki,
+        ustUsteRet: onceki.ustUsteRet + 1,
+        sonRet: { neden, sayi },
+        azSayi: neden === 'az' ? sayi : onceki.azSayi,
+      };
     }
   }
   return { durum: yeni, ozet };
@@ -104,5 +117,5 @@ if (import.meta.main) {
   yaz(klasor, 'tum.json', api);
   yaz(klasor, 'ozet.json', { mod, bitti: api.olusturuldu, eczane: api.eczaneler.length, ...ozet }, 1);
   console.log(`${mod}: ${ozet.denenen} il denendi, ${ozet.kabul.length} kabul, ${ozet.ret.length} ret, `
-    + `${api.eczaneler.length} eczane${ozet.engellendi ? ', ENGELLENDİ' : ''}`);
+    + `${api.eczaneler.length} eczane${ozet.engellendi ? ', ENGELLENDİ' : ''}${ozet.sureDoldu ? ', SÜRE DOLDU' : ''}`);
 }

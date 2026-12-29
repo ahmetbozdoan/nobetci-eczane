@@ -15,7 +15,7 @@ const ecz = (ek = {}) => ({
   il: 'b', ilce: 'x', ad: 'Eski', adres: 'x', tel: '+90', enlem: 38, boylam: 32,
   baslangic: '2026-12-29T19:00:00+03:00', bitis: '2026-12-30T08:30:00+03:00', ...ek,
 });
-const ilDurumu = (ek = {}) => ({ guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, eczaneler: [], ...ek });
+const ilDurumu = (ek = {}) => ({ guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [], ...ek });
 const html = (n = 1) => Array.from({ length: n }, (_, i) => `<script type="application/ld+json">${JSON.stringify({
   '@type': 'Pharmacy', name: `E${i}`, telephone: '+90', address: { addressLocality: 'x', streetAddress: 'y' },
   openingHoursSpecification: { validFrom: '2026-12-29T19:00:00+03:00', validThrough: '2026-12-30T08:30:00+03:00' },
@@ -84,7 +84,7 @@ const kos = async ({ durum = { iller: {} }, iller = UC, yanit = {}, mod = 'tam',
 
 test('akış: hepsi iyi', async () => {
   const { durum, ozet, beklemeler } = await kos();
-  assert.deepEqual(ozet, { denenen: 3, kabul: ['a', 'b', 'c'], ret: [], engellendi: false });
+  assert.deepEqual(ozet, { denenen: 3, kabul: ['a', 'b', 'c'], ret: [], engellendi: false, sureDoldu: false });
   assert.deepEqual(beklemeler, [3000, 3000]);
   assert.deepEqual(durum.iller.a.sayilar, [1]);
   assert.equal(durum.iller.a.guncellendi, '2026-12-29T17:30:00+03:00');
@@ -114,6 +114,27 @@ test('akış: ret sayılır, sonraki kabul sıfırlar', async () => {
   const son = await kos({ durum: ilk.durum });
   assert.equal(son.durum.iller.b.ustUsteRet, 0);
   assert.equal(son.durum.iller.b.sonRet, null);
+});
+
+test('akış: düşük sayı hafızası ağ hatasını atlatır, kabulde silinir', async () => {
+  const b = ilDurumu({ sayilar: [10, 10, 10], eczaneler: [ecz()] });
+  const bir = await kos({ durum: { iller: { b } }, yanit: { b: html(4) } });
+  assert.equal(bir.durum.iller.b.azSayi, 4);
+  const iki = await kos({ durum: bir.durum, yanit: { b: new Error('500') } });
+  assert.equal(iki.durum.iller.b.azSayi, 4);
+  const uc = await kos({ durum: iki.durum, yanit: { b: html(4) } });
+  assert.ok(uc.ozet.kabul.includes('b'));
+  assert.equal(uc.durum.iller.b.azSayi, null);
+});
+
+test('akış: 12 dakikada durur, toplananlar korunur', async () => {
+  let an = AKSAM.getTime();
+  const { durum, ozet } = await calistir({
+    mod: 'tam', durum: { iller: {} }, iller: UC, bekle: async () => {}, simdi: () => new Date(an),
+    cek: async () => { an += 7 * 60_000; return html(); },
+  });
+  assert.deepEqual(ozet, { denenen: 2, kabul: ['a', 'b'], ret: [], engellendi: false, sureDoldu: true });
+  assert.equal(durum.iller.b.eczaneler.length, 1);
 });
 
 test('akış: en çok 7 sayı tutulur', async () => {
@@ -172,6 +193,7 @@ test('sağlık: engel, üst üste ret ve toplu başarısızlık bildirilir', () 
   assert.deepEqual(sorunlar(durum(1), ozet), []);
   assert.match(sorunlar(durum(2), ozet).join(), /\bb\b/);
   assert.equal(sorunlar(durum(0), { ...ozet, engellendi: true }).length, 1);
+  assert.equal(sorunlar(durum(0), { ...ozet, sureDoldu: true }).length, 1);
   assert.equal(sorunlar(durum(0), { ...ozet, kabul: [] }).length, 1);
   assert.deepEqual(sorunlar(durum(0), { denenen: 0, kabul: [], ret: [], engellendi: false }), []);
 });
