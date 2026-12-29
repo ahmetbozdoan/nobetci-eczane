@@ -73,8 +73,8 @@ Konumu olmayan (KKTC'nin tamamı) ya da Türkiye ve KKTC sınırları dışında
 - Alastyr paketinde Node.js yok **[K]**. Bot bu yüzden GitHub Actions'ta, GitHub'ın sunucusunda zamanlanmış iş olarak çalışır. Hiçbir kişisel bilgisayar gerekmez.
 - Alastyr yalnızca hazır JSON dosyasını barındırır. Bot dosyayı FTPS ile yükler.
 - Yükleme için yalnızca `api/nobet` klasörünü gören ayrı bir FTP hesabı kullanılır. Sitenin ana FTP hesabı GitHub'a konmaz. Hesabı ve GitHub gizli değerini kullanıcı oluşturur.
-- Depo özel (private) olur. Tahmini kullanım ayda 400 dakikadan az; ücretsiz kota ayda 2.000 dakika (kurulumda doğrulanacak **[?]**).
-- Son 7 çekimin kayıt sayıları ve son geçerli veri, özel deponun `veri` dalındaki `durum.json` içinde tutulur. Kapalı denemenin çıktısı da oradadır.
+- Depo herkese açıktır **[K]** (2026-12-29); toplanan liste de `veri` dalında herkese açık olur. Açık depoda standart GitHub Actions kullanımı ücretsizdir.
+- Son 7 çekimin kayıt sayıları ve son geçerli veri, deponun `veri` dalındaki `durum.json` içinde tutulur. Kapalı denemenin çıktısı da oradadır.
 - GitHub zamanlanmış işleri geciktirebilir. Tekrar denemeleri ve uygulamadaki "son güncelleme" bilgisi bunu karşılar. Kaynağın GitHub sunucularından erişime izin verip vermediği ilk denemede ölçülür **[?]**.
 
 ### 4. API
