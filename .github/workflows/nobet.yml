@@ -1,0 +1,65 @@
+name: nobet
+
+on:
+  schedule:
+    # Saatler UTC. Türkiye: 09:15 ve 17:30 tam, 10:15 ve 19:30 yalnız eksik iller.
+    - cron: '15 6 * * *'
+    - cron: '30 14 * * *'
+    - cron: '15 7 * * *'
+    - cron: '30 16 * * *'
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Çalışma türü
+        type: choice
+        options: [tam, eksik]
+        default: tam
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nobet
+  cancel-in-progress: false
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MOD: ${{ inputs.mod || (contains(fromJSON('["15 7 * * *","30 16 * * *"]'), github.event.schedule) && 'eksik') || 'tam' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+
+      - name: veri dalını al
+        run: |
+          # ls-remote: 0 dal var, 2 dal yok; başka kod ağ hatasıdır ve geçmişi sıfırlamadan durmalı.
+          kod=0
+          git ls-remote --exit-code --heads origin veri || kod=$?
+          if [ "$kod" -eq 0 ]; then
+            git fetch --depth=1 origin veri:refs/remotes/origin/veri
+            git worktree add -B veri veri origin/veri
+          elif [ "$kod" -eq 2 ]; then
+            git worktree add --orphan -b veri veri
+          else
+            exit "$kod"
+          fi
+
+      - run: node bot/calistir.mjs "$MOD" veri
+
+      - name: veriyi kaydet
+        working-directory: veri
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add durum.json tum.json ozet.json
+          git commit -m "veri: $MOD $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push origin veri
+
+      # En sonda: veri kaydedildikten sonra iş başarısız görünür ve GitHub e-posta gönderir.
+      - name: sağlık
+        run: node bot/saglik.mjs veri
