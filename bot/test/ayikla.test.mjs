@@ -98,3 +98,8 @@ test('adresteki ham satır sonu bütün ili düşürmez', () => {
   const ham = JSON.stringify(kayit()).replace('Bir Sk. 1', 'Bir Sk.\n1');
   assert.equal(ayikla(sayfa(ham), 'konya').eczaneler[0].adres, 'Bir Sk. 1');
 });
+
+test('ilçesi boş kayıt Merkez sayılır', () => {
+  const { eczaneler } = ayikla(sayfa(kayit({ address: { addressLocality: '', addressRegion: 'Yalova' } })), 'yalova');
+  assert.equal(eczaneler[0].ilce, 'Merkez');
+});

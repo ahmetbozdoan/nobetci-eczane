@@ -15,8 +15,10 @@ export function denetle({ eczaneler, atilan, telsiz }, onceki, simdi) {
   if (sayi === 0) return ret('bos');
   if (!eczaneler.some((e) => suruyor(e, simdi))) return ret('gecmis');
 
-  const kusurlu = telsiz + atilan;
-  if (kusurlu >= 2 && kusurlu > (sayi + atilan) * 0.1) return ret('eksik');
+  // Telefonsuz eczane yine işe yarar; ama çoğunluk telefonsuzsa sayfanın biçimi değişmiştir.
+  const cokAtilan = atilan >= 2 && atilan > (sayi + atilan) * 0.1;
+  const cokTelsiz = telsiz >= 5 && telsiz > sayi / 2;
+  if (cokAtilan || cokTelsiz) return ret('eksik');
 
   if (onceki?.sayilar.length && sayi < ortanca(onceki.sayilar) / 2) {
     // Pazar ya da bayram sonrası düşüş gerçektir. İkinci düşük sayı ilkine yakınsa ya da

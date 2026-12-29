@@ -50,17 +50,18 @@ Zamanlayıcı (sunucuda) -> Node.js botu -> kontrol -> JSON dosyaları -> pofito
 - `llms.txt` listesinden bir kez çıkarılıp depoya yazılan sabit listeyi gezer: 81 il ve KKTC, toplam 82 sayfa. Her sayfaya bir istek atar, istekler arasında 3 saniye bekler, kendini açık bir bot adıyla tanıtır.
 - Yalnızca `ld+json` içindeki `Pharmacy` kayıtlarını okur. HTML metnini ayıklamaya çalışmaz.
 - Her gün Türkiye saatiyle 09:15 ve 17:30'da çalışır, 10:15 ve 19:30'da yalnızca eksik illeri yeniden dener. 3 günde bir güncelleme yetmez, çünkü nöbetçi her gün değişir. **[Ö]** 09:00 yenilenmesinin gerçekte ne zaman tamamlandığı 3 günlük denemede ölçülür **[?]**.
-- 403 ya da bot doğrulaması gelirse durur, aşmayı denemez.
+- 403 ya da bot doğrulaması gelirse durur, aşmayı denemez. 12 dakikayı aşarsa topladığını kaydedip durur.
 
 ### 2. Kontrol
 
 Bir ilin yeni verisi şu durumlarda reddedilir ve o ilin eski kayıtları yerinde kalır:
 
 - hiç kayıt yoksa ya da bütün nöbetler geçmişteyse (gündüz, henüz başlamamış nöbetler geçerlidir),
-- kayıt sayısı, o ilin son 7 başarılı çekiminin ortancasının yarısından azsa (aynı sayı arka arkaya ikinci kez gelirse kabul edilir; pazar ve bayram sonrası gerçek düşüşler takılı kalmasın),
-- en az 2 kayıtta ve kayıtların %10'undan fazlasında ad, telefon ya da nöbet saati eksikse.
+- kayıt sayısı, o ilin son 7 başarılı çekiminin ortancasının yarısından azsa (ikinci düşük sayı ilkine %25'ten yakınsa ya da gösterecek eski nöbet kalmadıysa kabul edilir; pazar ve bayram sonrası gerçek düşüşler takılı kalmasın),
+- en az 2 kayıt ve kayıtların %10'undan fazlası atıldıysa,
+- en az 5 kayıtta ve kayıtların yarısından fazlasında telefon yoksa.
 
-Adı ya da nöbet saati olmayan kayıt atılır. Telefonu olmayan kayıt `tel: null` ile kalır, uygulama "Ara" düğmesini göstermez.
+Adı ya da nöbet saati olmayan, süresi 36 saati aşan ya da başka ile ait görünen kayıt atılır. İlçesi boş kayıt "Merkez" sayılır. Telefonu olmayan kayıt `tel: null` ile kalır, uygulama "Ara" düğmesini göstermez.
 
 Kabul edilen yeni veri eskisinin yerine geçer. Tek istisna: önceki nöbet dönemine ait olup bitiş saati henüz gelmemiş kayıtlar, süreleri dolana kadar listede kalır. Aynı nöbet dönemi için her zaman yeni veri geçerlidir; kaynağın çıkardığı eczane bizde de çıkar.
 

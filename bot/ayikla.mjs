@@ -71,7 +71,8 @@ export function ayikla(html, kod) {
     }
     eczaneler.push({
       il: kod,
-      ilce: metin(e.address?.addressLocality),
+      // Kaynak, büyükşehir olmayan illerin merkez ilçesini boş bırakıyor.
+      ilce: metin(e.address?.addressLocality) || 'Merkez',
       ad,
       adres: metin(e.address?.streetAddress),
       tel: metin(e.telephone) || null,

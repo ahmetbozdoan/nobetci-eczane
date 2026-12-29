@@ -56,10 +56,15 @@ test('iki eczaneli ilde bir telefonsuz kayıt ili düşürmez', () => {
   assert.deepEqual(denetle(sonuc(2, { telsiz: 1 }), undefined, AKSAM), KABUL);
 });
 
-test('eksik alan oranı %10 üstündeyse reddedilir', () => {
-  assert.deepEqual(denetle(sonuc(20, { telsiz: 3 }), undefined, AKSAM), ret('eksik'));
+test('atılan kayıt %10 üstündeyse reddedilir', () => {
   assert.deepEqual(denetle(sonuc(18, { atilan: 3 }), undefined, AKSAM), ret('eksik'));
-  assert.deepEqual(denetle(sonuc(20, { telsiz: 2 }), undefined, AKSAM), KABUL);
+  assert.deepEqual(denetle(sonuc(18, { atilan: 2 }), undefined, AKSAM), KABUL);
+});
+
+test('telefon eksikliği ili ancak çoğunluktaysa düşürür (Gaziantep: 22 kayıtta 6)', () => {
+  assert.deepEqual(denetle(sonuc(22, { telsiz: 6 }), undefined, AKSAM), KABUL);
+  assert.deepEqual(denetle(sonuc(22, { telsiz: 12 }), undefined, AKSAM), ret('eksik'));
+  assert.deepEqual(denetle(sonuc(2, { telsiz: 2 }), undefined, AKSAM), KABUL);
 });
 
 test('geçmişi olmayan ilde tek kayıt kabul edilir', () => {
