@@ -3,6 +3,7 @@ import path from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
 import { ILLER } from './iller.mjs';
 import { ayikla } from './ayikla.mjs';
+import { konumuSina } from './konum.mjs';
 import { denetle, birlestir, nobetGunu } from './denetle.mjs';
 import { cekIl, EngelHatasi } from './cek.mjs';
 
@@ -45,6 +46,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     let sonuc = null;
     try {
       sonuc = ayikla(await cek(kod), kod);
+      sonuc.eczaneler = sonuc.eczaneler.map(konumuSina);
     } catch (hata) {
       if (hata instanceof EngelHatasi) {
         ozet.engellendi = true;
