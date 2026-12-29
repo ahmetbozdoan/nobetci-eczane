@@ -1,0 +1,33 @@
+export const nobetGunu = (e) => e.baslangic.slice(0, 10);
+
+const suruyor = (e, simdi) => Date.parse(e.bitis) > simdi.getTime();
+
+function ortanca(sayilar) {
+  const s = [...sayilar].sort((a, b) => a - b);
+  const orta = s.length >> 1;
+  return s.length % 2 ? s[orta] : (s[orta - 1] + s[orta]) / 2;
+}
+
+/** Bir ilin yeni verisi yayımlanabilir mi? Ret nedeni: bos, gecmis, eksik, az. */
+export function denetle({ eczaneler, atilan, telsiz }, onceki, simdi) {
+  const ret = (neden) => ({ kabul: false, neden });
+  const sayi = eczaneler.length;
+  if (sayi === 0) return ret('bos');
+  if (!eczaneler.some((e) => suruyor(e, simdi))) return ret('gecmis');
+
+  const kusurlu = telsiz + atilan;
+  if (kusurlu >= 2 && kusurlu > (sayi + atilan) * 0.1) return ret('eksik');
+
+  if (onceki?.sayilar.length && sayi < ortanca(onceki.sayilar) / 2) {
+    // Pazar ya da bayram sonrası düşüş gerçektir: aynı sayı ikinci kez gelince kabul edilir.
+    const dogrulandi = onceki.sonRet?.neden === 'az' && onceki.sonRet.sayi === sayi;
+    if (!dogrulandi) return ret('az');
+  }
+  return { kabul: true, neden: null };
+}
+
+/** Yeni liste geçerlidir; önceki nöbet gününden kalıp hâlâ süren kayıtlar da korunur. */
+export function birlestir(eski, yeni, simdi) {
+  const ilkGun = yeni.map(nobetGunu).sort()[0];
+  return [...eski.filter((e) => suruyor(e, simdi) && nobetGunu(e) < ilkGun), ...yeni];
+}
