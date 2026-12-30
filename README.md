@@ -23,7 +23,8 @@ node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 | `ozet.json` | Son çalışmanın sonucu |
 
 `.github/workflows/nobet.yml` botu her gün Türkiye saatiyle 09:15 ve 17:30'da tam, 10:15 ve 19:30'da eksik iller için
-çalıştırır. Sorun olursa `bot/haber.sh` depo sahibine atanan bir kayıt açar, GitHub bunu e-postayla bildirir; bot düzelince
+çalıştırır. Çalışma yarıda kalırsa başka bir makinede en çok iki kez
+yeniden denenir. Yine olmazsa ya da bir ilin listesi alınamıyorsa `bot/haber.sh` depo sahibine atanan bir kayıt açar, GitHub bunu e-postayla bildirir; bot düzelince
 kayıt kapanır.
 
 Bu depo herkese açıktır, **eczane listesi buraya yazılmaz.** Liste ve botun hafızası FTPS ile `pofitostudio.com/api/nobet/`
