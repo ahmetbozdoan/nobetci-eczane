@@ -22,7 +22,7 @@ node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 | `durum.json` | Botun hafızası: son geçerli kayıtlar, son 7 sayı, ret geçmişi |
 | `ozet.json` | Son çalışmanın sonucu |
 
-`.github/workflows/nobet.yml` botu her gün Türkiye saatiyle 09:15 ve 17:30'da tam, 10:15 ve 19:30'da eksik iller için
+`.github/workflows/nobet.yml` botu her gün Türkiye saatiyle 09:07-13:07 arası beş, 17:37-19:37 arası üç kez, yalnız eksik iller için
 çalıştırır. Siteden toplama başlamadan bağlantı koparsa çalışma başka bir makinede en çok iki kez
 yeniden denenir. Yine olmazsa ya da bir ilin listesi alınamıyorsa `bot/haber.sh` depo sahibine atanan bir kayıt açar, GitHub bunu e-postayla bildirir; bot düzelince
 kayıt kapanır.

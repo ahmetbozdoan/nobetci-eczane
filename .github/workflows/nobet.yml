@@ -2,11 +2,17 @@ name: nobet
 
 on:
   schedule:
-    # Saatler UTC. Türkiye: 09:15 ve 17:30 tam, 10:15 ve 19:30 yalnız eksik iller.
-    - cron: '15 6 * * *'
-    - cron: '30 14 * * *'
-    - cron: '15 7 * * *'
-    - cron: '30 16 * * *'
+    # Saatler UTC; Türkiye 3 saat ileride. Kaynak liste her sabah 09:00 dolayında yenilenir, ertesi günü önceden vermez.
+    # Her çalışma yalnız o dilimde (09:00 ya da 17:00'den beri) alınmamış illeri sorar: ilk başarılı çalışma
+    # listeyi tamamlar, sonrakiler siteye yük bindirmez. GitHub bir saati atlarsa bir sonraki telafi eder.
+    - cron: '7 6 * * *'
+    - cron: '37 6 * * *'
+    - cron: '7 7 * * *'
+    - cron: '7 8 * * *'
+    - cron: '7 10 * * *'
+    - cron: '37 14 * * *'
+    - cron: '37 15 * * *'
+    - cron: '37 16 * * *'
   workflow_dispatch:
     inputs:
       mod:
@@ -32,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MOD: ${{ inputs.mod || (contains(fromJSON('["15 7 * * *","30 16 * * *"]'), github.event.schedule) && 'eksik') || 'tam' }}
+      MOD: ${{ inputs.mod || 'eksik' }}
       # Depo herkese açık: eczane kaydı buraya yazılmaz, sunucuda tutulur.
       FTP_SUNUCU: ${{ secrets.FTP_SUNUCU }}
       CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

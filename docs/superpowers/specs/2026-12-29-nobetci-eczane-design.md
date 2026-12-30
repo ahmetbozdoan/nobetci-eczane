@@ -49,7 +49,7 @@ Zamanlayıcı (sunucuda) -> Node.js botu -> kontrol -> JSON dosyaları -> pofito
 
 - `llms.txt` listesinden bir kez çıkarılıp depoya yazılan sabit listeyi gezer: 81 il ve KKTC, toplam 82 sayfa. Her sayfaya bir istek atar, istekler arasında 3 saniye bekler, kendini açık bir bot adıyla tanıtır.
 - Yalnızca `ld+json` içindeki `Pharmacy` kayıtlarını okur. HTML metnini ayıklamaya çalışmaz.
-- Her gün Türkiye saatiyle 09:15 ve 17:30'da çalışır, 10:15 ve 19:30'da yalnızca eksik illeri yeniden dener. 3 günde bir güncelleme yetmez, çünkü nöbetçi her gün değişir. **[Ö]** 09:00 yenilenmesinin gerçekte ne zaman tamamlandığı 3 günlük denemede ölçülür **[?]**.
+- Her gün Türkiye saatiyle 09:07, 09:37, 10:07, 11:07, 13:07, 17:37, 18:37 ve 19:37'de başlar; her çalışma yalnız o dilimde alınmamış illeri sorar. Kaynak ertesi günün listesini önceden vermez **[Ö]** (30 Aralık 2026). 3 günde bir güncelleme yetmez, çünkü nöbetçi her gün değişir. **[Ö]** 09:00 yenilenmesinin gerçekte ne zaman tamamlandığı 3 günlük denemede ölçülür **[?]**.
 - 403 ya da bot doğrulaması gelirse durur, aşmayı denemez. 12 dakikayı aşarsa topladığını kaydedip durur.
 
 ### 2. Kontrol
