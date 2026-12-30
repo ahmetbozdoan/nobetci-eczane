@@ -7,8 +7,9 @@
 set -euo pipefail
 
 baslik='Nöbetçi eczane listesi güncellenemedi'
-acik=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --author 'app/github-actions' --json number,title \
-  --jq "[.[] | select(.title == \"$baslik\")][0].number // empty")
+# --author kullanılmaz: GitHub araması yeni açılan kaydı dakikalarca bulmuyor.
+acik=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json number,title,author \
+  --jq "[.[] | select(.title == \"$baslik\" and .author.login == \"app/github-actions\")][0].number // empty")
 
 case ${1:?sorun ya da duzeldi} in
   sorun)
