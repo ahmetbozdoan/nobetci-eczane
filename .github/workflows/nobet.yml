@@ -29,6 +29,9 @@ jobs:
     timeout-minutes: 20
     env:
       MOD: ${{ inputs.mod || (contains(fromJSON('["15 7 * * *","30 16 * * *"]'), github.event.schedule) && 'eksik') || 'tam' }}
+      # Depo herkese açık: eczane kaydı buraya yazılmaz, sunucuda tutulur.
+      FTP_SUNUCU: ${{ secrets.FTP_SUNUCU }}
+      CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,42 +39,51 @@ jobs:
           node-version: 24
       - run: npm test
 
-      - name: veri dalını al
-        run: |
-          # ls-remote: 0 dal var, 2 dal yok; başka kod ağ hatasıdır ve geçmişi sıfırlamadan durmalı.
-          kod=0
-          git ls-remote --exit-code --heads origin veri || kod=$?
-          if [ "$kod" -eq 0 ]; then
-            git fetch --depth=1 origin veri:refs/remotes/origin/veri
-            git worktree add -B veri veri origin/veri
-          elif [ "$kod" -eq 2 ]; then
-            git worktree add --orphan -b veri veri
-          else
-            exit "$kod"
-          fi
+      - name: kaydı al
+        env:
+          FTP_KULLANICI: ${{ secrets.FTP_KULLANICI }}
+          FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
+        run: bash bot/durum.sh al veri
 
       - run: node bot/calistir.mjs "$MOD" veri
 
-      - name: veriyi kaydet
-        working-directory: veri
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add durum.json tum.json ozet.json
-          git commit -m "veri: $MOD $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
-          git push origin veri
+      - name: kaydı sakla
+        env:
+          FTP_KULLANICI: ${{ secrets.FTP_KULLANICI }}
+          FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
+        run: bash bot/durum.sh koy veri
 
-      # YAYIN depo değişkeni "acik" olana kadar atlanır.
       - name: yayınla
         if: vars.YAYIN == 'acik'
         env:
-          FTP_SUNUCU: ${{ vars.FTP_SUNUCU }}
           FTP_KULLANICI: ${{ secrets.FTP_KULLANICI }}
           FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
           API_ANAHTAR: ${{ secrets.API_ANAHTAR }}
         run: bash bot/yayinla.sh veri
 
-      # Eksik il işi başarısız yapmaz: liste yayımlanmıştır, kayıt yeterlidir.
+      # Yalnız sayılar ve il kodları. GitHub, 60 gün hareketsiz kalan açık depoda zamanlanmış işleri durdurur.
+      - name: özeti kaydet
+        run: |
+          # ls-remote: 0 dal var, 2 dal yok; başka kod ağ hatasıdır.
+          kod=0
+          git ls-remote --exit-code --heads origin ozet || kod=$?
+          if [ "$kod" -eq 0 ]; then
+            git fetch --depth=1 origin ozet:refs/remotes/origin/ozet
+            git worktree add -B ozet ozet origin/ozet
+          elif [ "$kod" -eq 2 ]; then
+            git worktree add --orphan -b ozet ozet
+          else
+            exit "$kod"
+          fi
+          cp veri/ozet.json ozet/
+          cd ozet
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ozet.json
+          git commit -m "$MOD $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push origin ozet
+
+      # Eksik il işi başarısız yapmaz: liste yayımlanmıştır, bildirim yeterlidir.
       - name: sağlık
         id: saglik
         continue-on-error: true
@@ -83,12 +95,10 @@ jobs:
         if: failure() || cancelled() || steps.saglik.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
-          CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash bot/haber.sh sorun sorun.txt
 
       - name: düzeldiyse kaydı kapat
         if: steps.saglik.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash bot/haber.sh duzeldi
