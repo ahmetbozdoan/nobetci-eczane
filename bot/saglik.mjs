@@ -8,7 +8,7 @@ export function sorunlar(durum, ozet) {
   else if (ozet.denenen > 0 && ozet.kabul.length === 0) liste.push(`Denenen ${ozet.denenen} ilin hiçbiri yenilenemedi.`);
   if (ozet.sureDoldu) liste.push(`Süre doldu, ${ozet.denenen} ilden sonrası denenmedi.`);
   for (const [kod, il] of Object.entries(durum.iller)) {
-    if (il.ustUsteRet >= 2) liste.push(`${kod} ${il.ustUsteRet} kez üst üste reddedildi (${il.sonRet.neden}).`);
+    if (il.ustUsteRet >= 2) liste.push(`${kod} listesi üst üste alınamıyor (${il.sonRet.neden}).`);
   }
   return liste;
 }

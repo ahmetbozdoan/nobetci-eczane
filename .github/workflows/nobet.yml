@@ -71,20 +71,23 @@ jobs:
           API_ANAHTAR: ${{ secrets.API_ANAHTAR }}
         run: bash bot/yayinla.sh veri
 
-      # Veri kaydedildikten sonra bakılır; sorun varsa iş başarısız olur.
+      # Eksik il işi başarısız yapmaz: liste yayımlanmıştır, kayıt yeterlidir.
       - name: sağlık
+        id: saglik
+        continue-on-error: true
         shell: bash
         run: node bot/saglik.mjs veri 2>&1 | tee sorun.txt
 
       # Süre aşımı "cancelled" sayılır. Kayıt depo sahibine atanır, GitHub e-posta gönderir.
       - name: sorunu bildir
-        if: failure() || cancelled()
+        if: failure() || cancelled() || steps.saglik.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash bot/haber.sh sorun sorun.txt
 
       - name: düzeldiyse kaydı kapat
+        if: steps.saglik.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
