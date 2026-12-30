@@ -115,6 +115,12 @@ struct KokEkran: View {
                            engel: yer.engel(kesifte: model.kesifte, model.hal, cubukBoyu, eczaneBoyu))
                 .frame(width: boyut.width, height: boyut.height)
                 .accessibilityHidden(!model.kesifte || (model.hal == .liste && !yer.yatay))
+            // Harita yazıları saat ve pil simgelerine karışmasın.
+            LinearGradient(stops: [.init(color: .white.opacity(0.9), location: 0), .init(color: .white.opacity(0.8), location: 0.7),
+                                   .init(color: .white.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                .frame(width: boyut.width, height: yer.kenar.top + 8)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             if model.kesifte {
                 Kesif(yer: yer, cubukBoyu: $cubukBoyu, eczaneBoyu: $eczaneBoyu).transition(.opacity)
             } else {
