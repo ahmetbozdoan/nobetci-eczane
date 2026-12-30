@@ -1,0 +1,6 @@
+<Files "tum.json">
+  ForceType "application/json; charset=utf-8"
+  <IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=600"
+  </IfModule>
+</Files>

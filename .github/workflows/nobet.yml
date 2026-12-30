@@ -60,6 +60,15 @@ jobs:
           git commit -m "veri: $MOD $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
           git push origin veri
 
+      # YAYIN depo değişkeni "acik" olana kadar atlanır.
+      - name: yayınla
+        if: vars.YAYIN == 'acik'
+        env:
+          FTP_SUNUCU: ${{ vars.FTP_SUNUCU }}
+          FTP_KULLANICI: ${{ secrets.FTP_KULLANICI }}
+          FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
+        run: bash bot/yayinla.sh veri
+
       # En sonda: veri kaydedildikten sonra iş başarısız görünür ve GitHub e-posta gönderir.
       - name: sağlık
         run: node bot/saglik.mjs veri

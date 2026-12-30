@@ -25,4 +25,5 @@ node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 `.github/workflows/nobet.yml` botu her gün Türkiye saatiyle 09:15 ve 17:30'da tam, 10:15 ve 19:30'da eksik iller için
 çalıştırır. Sonuç `veri` dalına yazılır. Sorun olursa iş başarısız görünür ve GitHub e-posta gönderir.
 
-`pofitostudio.com` yüklemesi henüz yok: site sahibinin yazılı izni gelmeden eklenmez (plandaki Görev 6).
+`bot/yayinla.sh`, `tum.json` dosyasını FTPS ile `pofitostudio.com/api/nobet/v1/` klasörüne koyar. İş akışındaki adım,
+`YAYIN` depo değişkeni `acik` olana kadar atlanır. Gizli değerler: `FTP_KULLANICI`, `FTP_SIFRE`. Depo değişkeni: `FTP_SUNUCU`.
