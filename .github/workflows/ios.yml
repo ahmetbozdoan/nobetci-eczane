@@ -123,6 +123,9 @@ jobs:
           # Uydurma eczaneler yayına girmemeli.
           if grep -rqa "Mavi Nar" "$U"; then echo "::error::Örnek veri yayın derlemesinde"; exit 1; fi
           test -f "$U/yerler.txt" && test -f "$U/PrivacyInfo.xcprivacy"
+          # iPad da hedeflenirse App Store yüklemeyi reddeder (90474).
+          A="$(plutil -extract UIDeviceFamily json -o - "$U/Info.plist")"
+          [ "$A" = "[1]" ] || { echo "::error::Yalnız iPhone hedeflenmeli: $A"; exit 1; }
           du -sh "$U"
 
   yukle:
