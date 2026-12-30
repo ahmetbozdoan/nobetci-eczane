@@ -1,7 +1,7 @@
 {
- "mod": "tam",
- "bitti": "2026-12-30T07:57:49+03:00",
- "eczane": 1247,
+ "mod": "eksik",
+ "bitti": "2026-12-30T14:20:26+03:00",
+ "eczane": 1343,
  "denenen": 82,
  "kabul": [
   "adana",
@@ -65,6 +65,7 @@
   "mugla",
   "mus",
   "nevsehir",
+  "nigde",
   "ordu",
   "osmaniye",
   "rize",
@@ -83,18 +84,10 @@
   "van",
   "yalova",
   "yozgat",
-  "zonguldak"
+  "zonguldak",
+  "kktc"
  ],
- "ret": [
-  {
-   "kod": "nigde",
-   "neden": "bos"
-  },
-  {
-   "kod": "kktc",
-   "neden": "gecmis"
-  }
- ],
+ "ret": [],
  "engellendi": false,
  "sureDoldu": false
 }
