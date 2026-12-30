@@ -17,11 +17,14 @@ const turkiye = (an) => `${new Date(an.getTime() + 3 * 3600_000).toISOString().s
 
 const acikIller = (iller) => iller.filter((i) => i.kaynak === 'var').map((i) => i.kod);
 
-/** Son zamanlı çalışmadan (09:00 ya da 17:00 sonrası) beri yenilenmemiş ya da nöbet günü eskimiş iller. */
+/**
+ * Son zamanlı çalışmadan (09:00 ya da 17:00 sonrası) beri yenilenmemiş ya da nöbet günü eskimiş iller.
+ * Kaynak 09:00'dan önce yenilenmez: geceye kalan çalışmada dün 09:00'dan sonra alınan liste yeterlidir.
+ */
 export function eksikIller(durum, iller, simdi) {
-  const yerel = turkiye(simdi);
-  const bugun = yerel.slice(0, 10);
-  const esik = Date.parse(`${bugun}T${yerel.slice(11, 13) < '17' ? '09' : '17'}:00:00+03:00`);
+  const saat = turkiye(simdi).slice(11, 13);
+  const bugun = turkiye(saat < '09' ? new Date(simdi.getTime() - 24 * 3600_000) : simdi).slice(0, 10);
+  const esik = Date.parse(`${bugun}T${saat < '17' ? '09' : '17'}:00:00+03:00`);
   return acikIller(iller).filter((kod) => {
     const il = durum.iller[kod];
     if (!il?.guncellendi || Date.parse(il.guncellendi) < esik) return true;

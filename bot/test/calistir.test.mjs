@@ -158,6 +158,11 @@ test('eksik iller', () => {
   assert.equal(eksikMi('19:30', '2026-12-29T09:16:00+03:00', bugun), true);
   assert.equal(eksikMi('19:30', '2026-12-29T17:31:00+03:00', bugun), false);
   assert.deepEqual(eksikIller({ iller: {} }, UC, AKSAM), ['a', 'b', 'c']);
+  // Gece: kaynak 09:00'dan önce yenilenmez, dün alınan liste hâlâ geçerlidir. Geciken çalışma siteyi yeniden taramaz.
+  assert.equal(eksikMi('00:15', '2026-12-28T14:20:00+03:00', dun), false);
+  assert.equal(eksikMi('08:59', '2026-12-28T17:43:00+03:00', dun), false);
+  assert.equal(eksikMi('09:00', '2026-12-28T17:43:00+03:00', dun), true);
+  assert.equal(eksikMi('00:15', '2026-12-28T08:30:00+03:00', dun), true);
 });
 
 test('eksik modu yalnız eksik illeri ister', async () => {
