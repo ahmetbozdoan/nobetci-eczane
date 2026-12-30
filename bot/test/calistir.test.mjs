@@ -208,3 +208,7 @@ test('durum dosyası: yoksa boş başlar, bozuksa hata verir', () => {
     fs.rmSync(klasor, { recursive: true });
   }
 });
+
+test('çıktı: yol hesabı servisinin adresi https olarak yazılır', () => {
+  assert.equal(apiUret({ iller: {} }, UC, AKSAM).yolServisi, 'https://routing.openstreetmap.de/routed-car');
+});

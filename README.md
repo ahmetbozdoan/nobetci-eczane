@@ -26,4 +26,5 @@ node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 çalıştırır. Sonuç `veri` dalına yazılır. Sorun olursa iş başarısız görünür ve GitHub e-posta gönderir.
 
 `bot/yayinla.sh`, `tum.json` dosyasını FTPS ile `pofitostudio.com/api/nobet/v1/` klasörüne koyar. İş akışındaki adım,
-`YAYIN` depo değişkeni `acik` olana kadar atlanır. Gizli değerler: `FTP_KULLANICI`, `FTP_SIFRE`. Depo değişkeni: `FTP_SUNUCU`.
+`YAYIN` depo değişkeni `acik` olana kadar atlanır. Gizli değerler: `FTP_KULLANICI`, `FTP_SIFRE`,
+`API_ANAHTAR` (isteklerde `X-Nobet-Anahtar` başlığı; anahtarsız istek 403 alır). Depo değişkeni: `FTP_SUNUCU`.

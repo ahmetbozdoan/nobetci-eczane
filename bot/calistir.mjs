@@ -79,9 +79,13 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
   return { durum: yeni, ozet };
 }
 
+/** Uygulama araçla uzaklığı buradan sorar. Boş yazılırsa özellik uygulama güncellenmeden kapanır. */
+const YOL_SERVISI = 'https://routing.openstreetmap.de/routed-car';
+
 export function apiUret(durum, iller, simdi) {
   return {
     olusturuldu: turkiye(simdi),
+    yolServisi: YOL_SERVISI,
     iller: iller.map(({ kod, ad, kaynak }) => ({
       kod, ad, durum: kaynak, guncellendi: durum.iller[kod]?.guncellendi ?? null,
     })),

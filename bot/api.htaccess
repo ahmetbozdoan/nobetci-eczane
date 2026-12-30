@@ -1,6 +1,12 @@
+# bot/yayinla.sh yükler, elle değiştirme. Anahtarı bilmeyen istek 403 alır.
+RewriteEngine On
+RewriteCond %{HTTP:X-Nobet-Anahtar} !=@ANAHTAR@
+RewriteRule ^ - [F]
+
 <Files "tum.json">
   ForceType "application/json; charset=utf-8"
   <IfModule mod_headers.c>
-    Header set Cache-Control "public, max-age=600"
+    # private: Cloudflare yanıtı saklayıp anahtarsız isteğe vermesin.
+    Header set Cache-Control "private, max-age=600"
   </IfModule>
 </Files>
