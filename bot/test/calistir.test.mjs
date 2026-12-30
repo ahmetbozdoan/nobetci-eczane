@@ -174,6 +174,7 @@ test('API çıktısı', () => {
     [IL('a', 'yok'), IL('b'), IL('c')], AKSAM);
   assert.deepEqual(api, {
     olusturuldu: '2026-12-29T17:30:00+03:00',
+    yolServisi: 'https://routing.openstreetmap.de/routed-car',
     iller: [
       { kod: 'a', ad: 'A', durum: 'yok', guncellendi: null },
       { kod: 'b', ad: 'B', durum: 'var', guncellendi: '2026-12-29T17:29:00+03:00' },
@@ -207,8 +208,4 @@ test('durum dosyası: yoksa boş başlar, bozuksa hata verir', () => {
   } finally {
     fs.rmSync(klasor, { recursive: true });
   }
-});
-
-test('çıktı: yol hesabı servisinin adresi https olarak yazılır', () => {
-  assert.equal(apiUret({ iller: {} }, UC, AKSAM).yolServisi, 'https://routing.openstreetmap.de/routed-car');
 });
