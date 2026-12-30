@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: nobet
@@ -70,6 +71,21 @@ jobs:
           API_ANAHTAR: ${{ secrets.API_ANAHTAR }}
         run: bash bot/yayinla.sh veri
 
-      # En sonda: veri kaydedildikten sonra iş başarısız görünür ve GitHub e-posta gönderir.
+      # Veri kaydedildikten sonra bakılır; sorun varsa iş başarısız olur.
       - name: sağlık
-        run: node bot/saglik.mjs veri
+        shell: bash
+        run: node bot/saglik.mjs veri 2>&1 | tee sorun.txt
+
+      # Süre aşımı "cancelled" sayılır. Kayıt depo sahibine atanır, GitHub e-posta gönderir.
+      - name: sorunu bildir
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash bot/haber.sh sorun sorun.txt
+
+      - name: düzeldiyse kaydı kapat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALISMA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash bot/haber.sh duzeldi
