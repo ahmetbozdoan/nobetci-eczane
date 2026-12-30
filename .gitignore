@@ -1,3 +1,14 @@
 node_modules/
 veri/
 .superpowers/
+.gradle/
+build/
+local.properties
+.idea/
+*.jks
+
+# iOS: üretilen proje, Info.plist ve API anahtarı
+uygulama/ios/Uretilen/
+uygulama/ios/*.xcodeproj/
+# Yukarıdaki veri/ kuralı büyük küçük harf ayırmayan diskte bu kaynak klasörünü de kapsar.
+!uygulama/ios/Kaynak/Veri/

@@ -1,0 +1,928 @@
+{
+ "olusturuldu": "2026-12-29T22:08:11+03:00",
+ "iller": [
+  {
+   "kod": "adana",
+   "ad": "Adana",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:36+03:00"
+  },
+  {
+   "kod": "adiyaman",
+   "ad": "Adıyaman",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:40+03:00"
+  },
+  {
+   "kod": "afyonkarahisar",
+   "ad": "Afyonkarahisar",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:43+03:00"
+  },
+  {
+   "kod": "agri",
+   "ad": "Ağrı",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:47+03:00"
+  },
+  {
+   "kod": "aksaray",
+   "ad": "Aksaray",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:50+03:00"
+  },
+  {
+   "kod": "amasya",
+   "ad": "Amasya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:53+03:00"
+  },
+  {
+   "kod": "ankara",
+   "ad": "Ankara",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:03:57+03:00"
+  },
+  {
+   "kod": "antalya",
+   "ad": "Antalya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:00+03:00"
+  },
+  {
+   "kod": "ardahan",
+   "ad": "Ardahan",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:03+03:00"
+  },
+  {
+   "kod": "artvin",
+   "ad": "Artvin",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:07+03:00"
+  },
+  {
+   "kod": "aydin",
+   "ad": "Aydın",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:10+03:00"
+  },
+  {
+   "kod": "balikesir",
+   "ad": "Balıkesir",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:14+03:00"
+  },
+  {
+   "kod": "bartin",
+   "ad": "Bartın",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:17+03:00"
+  },
+  {
+   "kod": "batman",
+   "ad": "Batman",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:20+03:00"
+  },
+  {
+   "kod": "bayburt",
+   "ad": "Bayburt",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:24+03:00"
+  },
+  {
+   "kod": "bilecik",
+   "ad": "Bilecik",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:27+03:00"
+  },
+  {
+   "kod": "bingol",
+   "ad": "Bingöl",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:30+03:00"
+  },
+  {
+   "kod": "bitlis",
+   "ad": "Bitlis",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:34+03:00"
+  },
+  {
+   "kod": "bolu",
+   "ad": "Bolu",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:37+03:00"
+  },
+  {
+   "kod": "burdur",
+   "ad": "Burdur",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:41+03:00"
+  },
+  {
+   "kod": "bursa",
+   "ad": "Bursa",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:44+03:00"
+  },
+  {
+   "kod": "canakkale",
+   "ad": "Çanakkale",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:47+03:00"
+  },
+  {
+   "kod": "cankiri",
+   "ad": "Çankırı",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:51+03:00"
+  },
+  {
+   "kod": "corum",
+   "ad": "Çorum",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:54+03:00"
+  },
+  {
+   "kod": "denizli",
+   "ad": "Denizli",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:04:57+03:00"
+  },
+  {
+   "kod": "diyarbakir",
+   "ad": "Diyarbakır",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:01+03:00"
+  },
+  {
+   "kod": "duzce",
+   "ad": "Düzce",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:04+03:00"
+  },
+  {
+   "kod": "edirne",
+   "ad": "Edirne",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:08+03:00"
+  },
+  {
+   "kod": "elazig",
+   "ad": "Elazığ",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:11+03:00"
+  },
+  {
+   "kod": "erzincan",
+   "ad": "Erzincan",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:14+03:00"
+  },
+  {
+   "kod": "erzurum",
+   "ad": "Erzurum",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:18+03:00"
+  },
+  {
+   "kod": "eskisehir",
+   "ad": "Eskişehir",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:21+03:00"
+  },
+  {
+   "kod": "gaziantep",
+   "ad": "Gaziantep",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:24+03:00"
+  },
+  {
+   "kod": "giresun",
+   "ad": "Giresun",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:28+03:00"
+  },
+  {
+   "kod": "gumushane",
+   "ad": "Gümüşhane",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:31+03:00"
+  },
+  {
+   "kod": "hakkari",
+   "ad": "Hakkâri",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:35+03:00"
+  },
+  {
+   "kod": "hatay",
+   "ad": "Hatay",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:38+03:00"
+  },
+  {
+   "kod": "igdir",
+   "ad": "Iğdır",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:41+03:00"
+  },
+  {
+   "kod": "isparta",
+   "ad": "Isparta",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:45+03:00"
+  },
+  {
+   "kod": "istanbul",
+   "ad": "İstanbul",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:48+03:00"
+  },
+  {
+   "kod": "izmir",
+   "ad": "İzmir",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:52+03:00"
+  },
+  {
+   "kod": "kahramanmaras",
+   "ad": "Kahramanmaraş",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:55+03:00"
+  },
+  {
+   "kod": "karabuk",
+   "ad": "Karabük",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:05:58+03:00"
+  },
+  {
+   "kod": "karaman",
+   "ad": "Karaman",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:02+03:00"
+  },
+  {
+   "kod": "kars",
+   "ad": "Kars",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:05+03:00"
+  },
+  {
+   "kod": "kastamonu",
+   "ad": "Kastamonu",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:09+03:00"
+  },
+  {
+   "kod": "kayseri",
+   "ad": "Kayseri",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:12+03:00"
+  },
+  {
+   "kod": "kilis",
+   "ad": "Kilis",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:15+03:00"
+  },
+  {
+   "kod": "kirikkale",
+   "ad": "Kırıkkale",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:19+03:00"
+  },
+  {
+   "kod": "kirklareli",
+   "ad": "Kırklareli",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:22+03:00"
+  },
+  {
+   "kod": "kirsehir",
+   "ad": "Kırşehir",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:25+03:00"
+  },
+  {
+   "kod": "kocaeli",
+   "ad": "Kocaeli",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:29+03:00"
+  },
+  {
+   "kod": "konya",
+   "ad": "Konya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:32+03:00"
+  },
+  {
+   "kod": "kutahya",
+   "ad": "Kütahya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:36+03:00"
+  },
+  {
+   "kod": "malatya",
+   "ad": "Malatya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:39+03:00"
+  },
+  {
+   "kod": "manisa",
+   "ad": "Manisa",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:42+03:00"
+  },
+  {
+   "kod": "mardin",
+   "ad": "Mardin",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:46+03:00"
+  },
+  {
+   "kod": "mersin",
+   "ad": "Mersin",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:49+03:00"
+  },
+  {
+   "kod": "mugla",
+   "ad": "Muğla",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:52+03:00"
+  },
+  {
+   "kod": "mus",
+   "ad": "Muş",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:56+03:00"
+  },
+  {
+   "kod": "nevsehir",
+   "ad": "Nevşehir",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:06:59+03:00"
+  },
+  {
+   "kod": "nigde",
+   "ad": "Niğde",
+   "durum": "var",
+   "guncellendi": null
+  },
+  {
+   "kod": "ordu",
+   "ad": "Ordu",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:06+03:00"
+  },
+  {
+   "kod": "osmaniye",
+   "ad": "Osmaniye",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:09+03:00"
+  },
+  {
+   "kod": "rize",
+   "ad": "Rize",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:13+03:00"
+  },
+  {
+   "kod": "sakarya",
+   "ad": "Sakarya",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:16+03:00"
+  },
+  {
+   "kod": "samsun",
+   "ad": "Samsun",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:19+03:00"
+  },
+  {
+   "kod": "sanliurfa",
+   "ad": "Şanlıurfa",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:23+03:00"
+  },
+  {
+   "kod": "siirt",
+   "ad": "Siirt",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:26+03:00"
+  },
+  {
+   "kod": "sinop",
+   "ad": "Sinop",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:31+03:00"
+  },
+  {
+   "kod": "sirnak",
+   "ad": "Şırnak",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:34+03:00"
+  },
+  {
+   "kod": "sivas",
+   "ad": "Sivas",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:37+03:00"
+  },
+  {
+   "kod": "tekirdag",
+   "ad": "Tekirdağ",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:41+03:00"
+  },
+  {
+   "kod": "tokat",
+   "ad": "Tokat",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:44+03:00"
+  },
+  {
+   "kod": "trabzon",
+   "ad": "Trabzon",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:48+03:00"
+  },
+  {
+   "kod": "tunceli",
+   "ad": "Tunceli",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:51+03:00"
+  },
+  {
+   "kod": "usak",
+   "ad": "Uşak",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:54+03:00"
+  },
+  {
+   "kod": "van",
+   "ad": "Van",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:07:58+03:00"
+  },
+  {
+   "kod": "yalova",
+   "ad": "Yalova",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:08:01+03:00"
+  },
+  {
+   "kod": "yozgat",
+   "ad": "Yozgat",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:08:04+03:00"
+  },
+  {
+   "kod": "zonguldak",
+   "ad": "Zonguldak",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:08:08+03:00"
+  },
+  {
+   "kod": "kktc",
+   "ad": "KKTC",
+   "durum": "var",
+   "guncellendi": "2026-12-29T22:08:11+03:00"
+  }
+ ],
+ "eczaneler": [
+  {
+   "il": "adiyaman",
+   "ilce": "Merkez",
+   "ad": "Örnek Papatya 1 Eczanesi",
+   "adres": "Papatya Mah. Örnek Cad. No:1",
+   "tel": "+904160000001",
+   "enlem": 37.50409,
+   "boylam": 38.225,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-30T08:00:00+03:00"
+  },
+  {
+   "il": "agri",
+   "ilce": "Merkez",
+   "ad": "Örnek Yıldız 2 Eczanesi",
+   "adres": "Lale Mah. Deneme Sok. No:2",
+   "tel": "+905450000002",
+   "enlem": 39.72364,
+   "boylam": 43.04807,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "agri",
+   "ilce": "Merkez",
+   "ad": "Örnek Çınar 3 Eczanesi",
+   "adres": "Bahar Mah. Uydurma Cad. No:3",
+   "tel": "+904720000003",
+   "enlem": 39.72193,
+   "boylam": 43.04799,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Ayaş",
+   "ad": "Örnek Lale 4 Eczanesi",
+   "adres": "Akasya Mah. Örnek Cad. No:4",
+   "tel": "+903120000004",
+   "enlem": 40.01113,
+   "boylam": 32.33508,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-29T23:59:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Menekşe 5 Eczanesi",
+   "adres": "Çınar Mah. Deneme Sok. No:5",
+   "tel": "+903120000005",
+   "enlem": 39.43861,
+   "boylam": 32.50334,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Nehir 6 Eczanesi",
+   "adres": "Nehir Mah. Uydurma Cad. No:6",
+   "tel": "+903120000006",
+   "enlem": 39.92556,
+   "boylam": 32.8439,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Bahar 7 Eczanesi",
+   "adres": "Kardelen Mah. Örnek Cad. No:7",
+   "tel": "+903120000007",
+   "enlem": 39.90083,
+   "boylam": 32.85112,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Meltem 8 Eczanesi",
+   "adres": "Yıldız Mah. Deneme Sok. No:8",
+   "tel": "+903120000008",
+   "enlem": 39.88298,
+   "boylam": 32.68001,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Kardelen 9 Eczanesi",
+   "adres": "Menekşe Mah. Uydurma Cad. No:9",
+   "tel": "+903120000009",
+   "enlem": 39.91589,
+   "boylam": 32.86669,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Çankaya",
+   "ad": "Örnek Akasya 10 Eczanesi",
+   "adres": "Meltem Mah. Örnek Cad. No:10",
+   "tel": "+903120000010",
+   "enlem": 39.9255,
+   "boylam": 32.86088,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "ankara",
+   "ilce": "Mamak",
+   "ad": "Örnek Papatya 11 Eczanesi",
+   "adres": "Papatya Mah. Deneme Sok. No:11",
+   "tel": null,
+   "enlem": 39.90319,
+   "boylam": 32.91555,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "antalya",
+   "ilce": "Kemer",
+   "ad": "Örnek Yıldız 12 Eczanesi",
+   "adres": "Lale Mah. Uydurma Cad. No:12",
+   "tel": "+902420000012",
+   "enlem": 36.65822,
+   "boylam": 30.55544,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "balikesir",
+   "ilce": "Burhaniye",
+   "ad": "Örnek Çınar 13 Eczanesi",
+   "adres": "Bahar Mah. Örnek Cad. No:13",
+   "tel": "+902660000013",
+   "enlem": 39.4943,
+   "boylam": 26.93336,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-29T23:59:00+03:00"
+  },
+  {
+   "il": "bursa",
+   "ilce": "İnegöl",
+   "ad": "Örnek Lale 14 Eczanesi",
+   "adres": "Akasya Mah. Deneme Sok. No:14",
+   "tel": "+905520000014",
+   "enlem": 40.09187,
+   "boylam": 29.50825,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-30T01:00:00+03:00"
+  },
+  {
+   "il": "bursa",
+   "ilce": "İnegöl",
+   "ad": "Örnek Menekşe 15 Eczanesi",
+   "adres": "Çınar Mah. Uydurma Cad. No:15",
+   "tel": "+902240000015",
+   "enlem": 40.0842,
+   "boylam": 29.50075,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-30T01:00:00+03:00"
+  },
+  {
+   "il": "bursa",
+   "ilce": "Nilüfer",
+   "ad": "Örnek Nehir 16 Eczanesi",
+   "adres": "Nehir Mah. Örnek Cad. No:16",
+   "tel": null,
+   "enlem": 40.21749,
+   "boylam": 28.94268,
+   "baslangic": "2026-12-29T18:30:00+03:00",
+   "bitis": "2026-12-30T08:30:00+03:00"
+  },
+  {
+   "il": "erzincan",
+   "ilce": "Merkez",
+   "ad": "Örnek Bahar 17 Eczanesi",
+   "adres": "Kardelen Mah. Deneme Sok. No:17",
+   "tel": "+904460000017",
+   "enlem": 39.74525,
+   "boylam": 39.50078,
+   "baslangic": "2026-12-29T18:00:00+03:00",
+   "bitis": "2026-12-30T00:00:00+03:00"
+  },
+  {
+   "il": "gaziantep",
+   "ilce": "Şahinbey",
+   "ad": "Örnek Meltem 18 Eczanesi",
+   "adres": "Yıldız Mah. Uydurma Cad. No:18",
+   "tel": null,
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "hatay",
+   "ilce": "Arsuz",
+   "ad": "Örnek Kardelen 19 Eczanesi",
+   "adres": "Menekşe Mah. Örnek Cad. No:19",
+   "tel": "+903260000019",
+   "enlem": 36.55111,
+   "boylam": 36.11185,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T00:00:00+03:00"
+  },
+  {
+   "il": "istanbul",
+   "ilce": "Bağcılar",
+   "ad": "Örnek Akasya 20 Eczanesi",
+   "adres": "Meltem Mah. Deneme Sok. No:20",
+   "tel": "+905390000020",
+   "enlem": 41.04223,
+   "boylam": 28.83343,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "istanbul",
+   "ilce": "Başakşehir",
+   "ad": "Örnek Papatya 21 Eczanesi",
+   "adres": "Papatya Mah. Uydurma Cad. No:21",
+   "tel": "+902120000021",
+   "enlem": 41.07039,
+   "boylam": 28.69047,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "izmir",
+   "ilce": "Bornova",
+   "ad": "Örnek Yıldız 22 Eczanesi",
+   "adres": "Lale Mah. Örnek Cad. No:22",
+   "tel": "+902320000022",
+   "enlem": 38.48168,
+   "boylam": 27.20584,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-29T23:59:00+03:00"
+  },
+  {
+   "il": "izmir",
+   "ilce": "Buca",
+   "ad": "Örnek Çınar 23 Eczanesi",
+   "adres": "Bahar Mah. Deneme Sok. No:23",
+   "tel": "+902320000023",
+   "enlem": 38.36926,
+   "boylam": 27.14145,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T01:00:00+03:00"
+  },
+  {
+   "il": "izmir",
+   "ilce": "Karaburun",
+   "ad": "Örnek Lale 24 Eczanesi",
+   "adres": "Akasya Mah. Uydurma Cad. No:24",
+   "tel": "+905540000024",
+   "enlem": 38.51834,
+   "boylam": 26.62458,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T19:00:00+03:00"
+  },
+  {
+   "il": "izmir",
+   "ilce": "Karaburun",
+   "ad": "Örnek Menekşe 25 Eczanesi",
+   "adres": "Çınar Mah. Örnek Cad. No:25",
+   "tel": "+902320000025",
+   "enlem": 38.63484,
+   "boylam": 26.51105,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T19:00:00+03:00"
+  },
+  {
+   "il": "konya",
+   "ilce": "Çeltik",
+   "ad": "Örnek Nehir 26 Eczanesi",
+   "adres": "Nehir Mah. Deneme Sok. No:26",
+   "tel": "+905420000026",
+   "enlem": 39.02142,
+   "boylam": 31.79502,
+   "baslangic": "2026-12-29T17:31:00+03:00",
+   "bitis": "2026-12-30T07:59:00+03:00"
+  },
+  {
+   "il": "konya",
+   "ilce": "Karapınar",
+   "ad": "Örnek Bahar 27 Eczanesi",
+   "adres": "Kardelen Mah. Uydurma Cad. No:27",
+   "tel": "+903320000027",
+   "enlem": 37.71806,
+   "boylam": 33.5519,
+   "baslangic": "2026-12-29T08:08:00+03:00",
+   "bitis": "2026-12-30T08:00:00+03:00"
+  },
+  {
+   "il": "malatya",
+   "ilce": "Arapgir",
+   "ad": "Örnek Meltem 28 Eczanesi",
+   "adres": "Yıldız Mah. Örnek Cad. No:28",
+   "tel": null,
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T19:00:00+03:00",
+   "bitis": "2026-12-30T09:00:00+03:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Gazimağusa",
+   "ad": "Örnek Kardelen 29 Eczanesi",
+   "adres": "Menekşe Mah. Deneme Sok. No:29",
+   "tel": "+903920000029",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Gazimağusa",
+   "ad": "Örnek Akasya 30 Eczanesi",
+   "adres": "Meltem Mah. Uydurma Cad. No:30",
+   "tel": "+903920000030",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Girne",
+   "ad": "Örnek Papatya 31 Eczanesi",
+   "adres": "Papatya Mah. Örnek Cad. No:31",
+   "tel": "+905330000031",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Girne",
+   "ad": "Örnek Yıldız 32 Eczanesi",
+   "adres": "Lale Mah. Deneme Sok. No:32",
+   "tel": "+905330000032",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Girne",
+   "ad": "Örnek Çınar 33 Eczanesi",
+   "adres": "Bahar Mah. Uydurma Cad. No:33",
+   "tel": "+903920000033",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Güzelyurt",
+   "ad": "Örnek Lale 34 Eczanesi",
+   "adres": "Akasya Mah. Örnek Cad. No:34",
+   "tel": "+903920000034",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "İskele",
+   "ad": "Örnek Menekşe 35 Eczanesi",
+   "adres": "Çınar Mah. Deneme Sok. No:35",
+   "tel": "+903920000035",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-29T22:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Lefke",
+   "ad": "Örnek Nehir 36 Eczanesi",
+   "adres": "Nehir Mah. Uydurma Cad. No:36",
+   "tel": "+903920000036",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Lefkoşa",
+   "ad": "Örnek Bahar 37 Eczanesi",
+   "adres": "Kardelen Mah. Örnek Cad. No:37",
+   "tel": "+903920000037",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Lefkoşa",
+   "ad": "Örnek Meltem 38 Eczanesi",
+   "adres": "Yıldız Mah. Deneme Sok. No:38",
+   "tel": "+903920000038",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  },
+  {
+   "il": "kktc",
+   "ilce": "Lefkoşa",
+   "ad": "Örnek Kardelen 39 Eczanesi",
+   "adres": "Menekşe Mah. Uydurma Cad. No:39",
+   "tel": "+903920000039",
+   "enlem": null,
+   "boylam": null,
+   "baslangic": "2026-12-29T08:00:00+02:00",
+   "bitis": "2026-12-30T00:00:00+02:00"
+  }
+ ]
+}

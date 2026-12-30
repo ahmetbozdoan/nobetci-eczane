@@ -1,0 +1,223 @@
+# iOS uygulamasını macOS'ta derler, sınar ve ekran görüntülerini alır. İstenirse imzalayıp TestFlight'a yükler.
+# Elle ya da ios-yayin dalına itince başlar; itince yalnız sınar, yükleme yapmaz.
+#
+# Gereken sırlar (yalnız `yukle` açıkken okunur):
+#   API_ANAHTAR                                liste sunucusunun anahtarı
+#   IOS_DIST_P12_BASE64, IOS_DIST_P12_PASSWORD  Apple Distribution sertifikası
+#   IOS_PROFILE_BASE64                          com.pofitostudio.nobetcieczane için App Store profili
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64  App Store Connect API anahtarı
+#
+# Depo herkese açık, çıktılar da öyle: ilk iş hiçbir sır görmez ve yalnız uydurma eczanelerin ekran görüntüsünü yükler.
+# İkinci iş hiçbir çıktı yüklemez.
+name: ios
+
+on:
+  push:
+    branches: [ios-yayin]
+    paths: ['uygulama/ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+    inputs:
+      yukle:
+        description: İmzala ve TestFlight'a yükle
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+env:
+  TAKIM: 26295U59P5
+  KIMLIK: com.pofitostudio.nobetcieczane
+
+defaults:
+  run:
+    shell: bash
+    working-directory: uygulama/ios
+
+jobs:
+  dene:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Xcode ve proje
+        run: &proje |
+          set -euo pipefail
+          X="$(ls -d /Applications/Xcode_[0-9]*.app | grep -viE 'beta|rc' | sort -V | tail -1)"
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+          SURUM="$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')"
+          [ "$SURUM" -ge 26 ] || { echo "::error::Xcode 26 ya da yenisi gerekli, bulunan $SURUM"; exit 1; }
+          command -v xcodegen > /dev/null || brew install --quiet xcodegen
+          bash araclar/anahtar-yaz.sh
+          xcodegen generate
+
+      - name: Simülatör
+        run: |
+          set -euo pipefail
+          # 6,9 inç: en yeni Pro Max.
+          UDID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          def s(k): return [int(n) for n in re.findall(r"\d+", k.split("iOS-")[1])]
+          l = [(s(k), x["name"], x["udid"]) for k in d if "iOS-" in k for x in d[k] if "Pro Max" in x["name"]]
+          print(max(l)[2])')"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+
+      - name: Birim testleri ve deneme derlemesi
+        run: |
+          set -euo pipefail
+          # Arama hızı da sınanır; bu yüzden testler eniyilenmiş kodla çalışır.
+          xcodebuild test -project NobetciEczane.xcodeproj -scheme NobetciEczane -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O > "$RUNNER_TEMP/test.log" 2>&1 || {
+              grep -E "error:|failed" "$RUNNER_TEMP/test.log" | sort -u | head -80
+              tail -30 "$RUNNER_TEMP/test.log"
+              exit 1
+            }
+          grep -E "OLCUM|Executed [0-9]+ tests" "$RUNNER_TEMP/test.log" | sort -u
+          grep -E "uygulama/ios/.*warning:" "$RUNNER_TEMP/test.log" | sort -u | head -40 || true
+
+      - name: Ekran görüntüleri
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ekran"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/NobetciEczane.app"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+          bekle=45
+          for d in ana harita liste secili arama iller hakkinda izinsiz internetsiz bekleniyor sonra bos; do
+            xcrun simctl launch --terminate-running-process "$UDID" "$KIMLIK" -ornek "$d" -AppleLanguages '(tr)' -AppleLocale tr_TR > /dev/null
+            # İlk açılışta harita parçaları da iner.
+            sleep "$bekle"; bekle=15
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/ekran/$d.png"
+          done
+          sips -g pixelWidth -g pixelHeight "$RUNNER_TEMP/ekran/ana.png"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ekranlar
+          path: ${{ runner.temp }}/ekran/*.png
+          retention-days: 7
+
+      - name: Yayın derlemesi
+        run: |
+          set -euo pipefail
+          derle() {
+            xcodebuild build -project NobetciEczane.xcodeproj -scheme NobetciEczane -configuration Release -destination "generic/platform=iOS" \
+              -derivedDataPath "$RUNNER_TEMP/yayin" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/yayin.log" 2>&1
+          }
+          if derle; then echo "::error::Anahtarsız yayın derlemesi durmalıydı"; exit 1; fi
+          grep -q "API anahtarı yok" "$RUNNER_TEMP/yayin.log" || { grep "error:" "$RUNNER_TEMP/yayin.log" | sort -u | head -40; exit 1; }
+          NOBET_API_ANAHTAR=yalniz-deneme bash araclar/anahtar-yaz.sh
+          derle || { grep "error:" "$RUNNER_TEMP/yayin.log" | sort -u | head -40; tail -30 "$RUNNER_TEMP/yayin.log"; exit 1; }
+          U="$RUNNER_TEMP/yayin/Build/Products/Release-iphoneos/NobetciEczane.app"
+          # Uydurma eczaneler yayına girmemeli.
+          if grep -rqa "Mavi Nar" "$U"; then echo "::error::Örnek veri yayın derlemesinde"; exit 1; fi
+          test -f "$U/yerler.txt" && test -f "$U/PrivacyInfo.xcprivacy"
+          du -sh "$U"
+
+  yukle:
+    needs: dene
+    if: ${{ inputs.yukle }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Xcode ve proje
+        env:
+          NOBET_API_ANAHTAR: ${{ secrets.API_ANAHTAR }}
+        run: *proje
+
+      - name: İmza
+        env:
+          P12_B64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          P12_PAROLA: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFIL_B64: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          for s in P12_B64 P12_PAROLA PROFIL_B64; do [ -n "${!s}" ] || { echo "::error::İmza sırrı eksik: $s"; exit 1; }; done
+          KC="$RUNNER_TEMP/imza.keychain-db"
+          KCP="$(uuidgen)"
+          printf '%s' "$P12_B64" | base64 -D > "$RUNNER_TEMP/dist.p12"
+          security create-keychain -p "$KCP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PAROLA" -A -t cert -f pkcs12 -k "$KC" > /dev/null
+          rm -f "$RUNNER_TEMP/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCP" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          printf '%s' "$PROFIL_B64" | base64 -D > "$RUNNER_TEMP/app.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profil.plist"
+          KIM="$(plutil -extract Entitlements.application-identifier raw "$RUNNER_TEMP/profil.plist")"
+          [ "$KIM" = "$TAKIM.$KIMLIK" ] || { echo "::error::Profil başka bir uygulamanın"; exit 1; }
+          UUID="$(plutil -extract UUID raw "$RUNNER_TEMP/profil.plist")"
+          echo "PROFIL=$(plutil -extract Name raw "$RUNNER_TEMP/profil.plist")" >> "$GITHUB_ENV"
+          for D in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$D"
+            cp "$RUNNER_TEMP/app.mobileprovision" "$D/$UUID.mobileprovision"
+          done
+
+      - name: Arşiv
+        run: |
+          set -euo pipefail
+          YAPI="$(date -u +%y%m%d%H%M)"
+          echo "YAPI=$YAPI" >> "$GITHUB_ENV"
+          xcodebuild archive -project NobetciEczane.xcodeproj -scheme NobetciEczane -configuration Release -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/uygulama.xcarchive" PROVISIONING_PROFILE_SPECIFIER="$PROFIL" CURRENT_PROJECT_VERSION="$YAPI" > "$RUNNER_TEMP/arsiv.log" 2>&1 || {
+              grep -E "error:|Undefined symbol|ld:" "$RUNNER_TEMP/arsiv.log" | sort -u | head -40
+              exit 1
+            }
+
+      - name: TestFlight'a yükle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -euo pipefail
+          for s in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_B64; do [ -n "${!s}" ] || { echo "::error::App Store Connect sırrı eksik: $s"; exit 1; }; done
+          S="$RUNNER_TEMP/secenek.plist"
+          plutil -create xml1 "$S"
+          plutil -insert method -string app-store-connect "$S"
+          plutil -insert destination -string export "$S"
+          plutil -insert teamID -string "$TAKIM" "$S"
+          plutil -insert signingStyle -string manual "$S"
+          plutil -insert signingCertificate -string "Apple Distribution" "$S"
+          plutil -insert uploadSymbols -bool true "$S"
+          plutil -insert manageAppVersionAndBuildNumber -bool false "$S"
+          # Anahtarın içindeki noktalar yol ayracı sayılmasın diye sözlük JSON olarak verilir.
+          plutil -insert provisioningProfiles -json "$(python3 -c 'import json, os; print(json.dumps({os.environ["KIMLIK"]: os.environ["PROFIL"]}))')" "$S"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/uygulama.xcarchive" -exportOptionsPlist "$S" -exportPath "$RUNNER_TEMP/cikti" | tail -20
+          IPA="$(ls "$RUNNER_TEMP"/cikti/*.ipa | head -1)"
+          ls -l "$IPA"
+          K="$HOME/.appstoreconnect/private_keys"
+          trap 'rm -rf "$K"' EXIT
+          mkdir -p "$K"
+          printf '%s' "$ASC_KEY_P8_B64" | base64 -D > "$K/AuthKey_$ASC_KEY_ID.p8"
+          for i in 1 2 3; do
+            if xcrun altool --upload-app -t ios -f "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal; then
+              echo "TestFlight'a yüklendi: yapı $YAPI" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Yükleme denemesi $i başarısız"
+            sleep 30
+          done
+          echo "::error::Yükleme üç kez başarısız oldu"
+          exit 1
+
+      - name: Temizlik
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/imza.keychain-db" || true
+          rm -f Uretilen/Anahtar.swift

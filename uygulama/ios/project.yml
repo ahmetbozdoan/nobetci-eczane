@@ -1,0 +1,80 @@
+# Xcode projesi buradan üretilir (macOS):
+#   bash araclar/anahtar-yaz.sh && xcodegen generate
+# Bkz. .github/workflows/ios.yml
+name: NobetciEczane
+options:
+  bundleIdPrefix: com.pofitostudio
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: tr
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: 26295U59P5
+    ENABLE_USER_SCRIPT_SANDBOXING: false
+schemes:
+  NobetciEczane:
+    build: { targets: { NobetciEczane: all, NobetciEczaneTests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [NobetciEczaneTests] }
+    archive: { config: Release }
+targets:
+  NobetciEczane:
+    type: application
+    platform: iOS
+    sources:
+      - Kaynak
+      - Kaynaklar
+      # API anahtarı; araclar/anahtar-yaz.sh yazar, git'e girmez.
+      - Uretilen/Anahtar.swift
+      # Yer listesi Android ile ortaktır.
+      - { path: ../android/app/src/main/assets/yerler.txt, buildPhase: resources, group: Kaynaklar }
+    preBuildScripts:
+      - name: API anahtarını denetle
+        script: bash "$SRCROOT/araclar/anahtar-denetle.sh"
+        basedOnDependencyAnalysis: false
+    info:
+      path: Uretilen/Info.plist
+      properties:
+        CFBundleDisplayName: Nöbetçi Eczane
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [tr]
+        LSRequiresIPhoneOS: true
+        # Asıl iş en yakın yeri bulup yol tarif etmektir. "Medical" tıbbi ya da resmî bir uygulama sanılmasına yol açar.
+        LSApplicationCategoryType: public.app-category.navigation
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Konumunuz, size en yakın nöbetçi eczaneyi bulmak, onu haritada göstermek ve araçla uzaklığını hesaplamak için kullanılır.
+        UILaunchScreen: { UIColorName: Acilis }
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIUserInterfaceStyle: Light
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - { UISceneConfigurationName: Ana, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).Sahne }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pofitostudio.nobetcieczane
+        PRODUCT_NAME: NobetciEczane
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Apple Distribution
+      configs:
+        Release: { SWIFT_OPTIMIZATION_LEVEL: -Osize }
+  NobetciEczaneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Testler
+    dependencies:
+      - target: NobetciEczane
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pofitostudio.nobetcieczane.testler
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGNING_ALLOWED: false
