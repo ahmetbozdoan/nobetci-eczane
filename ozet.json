@@ -1,11 +1,9 @@
 {
  "mod": "eksik",
- "bitti": "2026-12-31T10:12:27+03:00",
+ "bitti": "2026-12-31T11:16:10+03:00",
  "eczane": 1206,
- "denenen": 3,
- "kabul": [
-  "istanbul"
- ],
+ "denenen": 2,
+ "kabul": [],
  "ret": [
   {
    "kod": "rize",
