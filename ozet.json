@@ -1,10 +1,211 @@
 {
  "mod": "eksik",
- "bitti": "2026-12-31T02:46:20+03:00",
- "eczane": 1259,
- "denenen": 0,
- "kabul": [],
- "ret": [],
+ "bitti": "2026-12-31T09:16:37+03:00",
+ "eczane": 624,
+ "denenen": 82,
+ "kabul": [
+  "adana",
+  "agri",
+  "antalya",
+  "ardahan",
+  "artvin",
+  "bartin",
+  "bilecik",
+  "bitlis",
+  "edirne",
+  "eskisehir",
+  "gaziantep",
+  "gumushane",
+  "hakkari",
+  "hatay",
+  "igdir",
+  "izmir",
+  "karabuk",
+  "karaman",
+  "kars",
+  "kastamonu",
+  "kilis",
+  "konya",
+  "malatya",
+  "mus",
+  "nevsehir",
+  "nigde",
+  "ordu",
+  "osmaniye",
+  "sakarya",
+  "samsun",
+  "sanliurfa",
+  "siirt",
+  "sinop",
+  "sirnak",
+  "sivas",
+  "tekirdag",
+  "tokat",
+  "trabzon",
+  "tunceli",
+  "van",
+  "yozgat",
+  "zonguldak",
+  "kktc"
+ ],
+ "ret": [
+  {
+   "kod": "adiyaman",
+   "neden": "bos"
+  },
+  {
+   "kod": "afyonkarahisar",
+   "neden": "bos"
+  },
+  {
+   "kod": "aksaray",
+   "neden": "bos"
+  },
+  {
+   "kod": "amasya",
+   "neden": "bos"
+  },
+  {
+   "kod": "ankara",
+   "neden": "bos"
+  },
+  {
+   "kod": "aydin",
+   "neden": "bos"
+  },
+  {
+   "kod": "balikesir",
+   "neden": "bos"
+  },
+  {
+   "kod": "batman",
+   "neden": "bos"
+  },
+  {
+   "kod": "bayburt",
+   "neden": "bos"
+  },
+  {
+   "kod": "bingol",
+   "neden": "bos"
+  },
+  {
+   "kod": "bolu",
+   "neden": "bos"
+  },
+  {
+   "kod": "burdur",
+   "neden": "bos"
+  },
+  {
+   "kod": "bursa",
+   "neden": "bos"
+  },
+  {
+   "kod": "canakkale",
+   "neden": "bos"
+  },
+  {
+   "kod": "cankiri",
+   "neden": "bos"
+  },
+  {
+   "kod": "corum",
+   "neden": "bos"
+  },
+  {
+   "kod": "denizli",
+   "neden": "bos"
+  },
+  {
+   "kod": "diyarbakir",
+   "neden": "bos"
+  },
+  {
+   "kod": "duzce",
+   "neden": "bos"
+  },
+  {
+   "kod": "elazig",
+   "neden": "bos"
+  },
+  {
+   "kod": "erzincan",
+   "neden": "bos"
+  },
+  {
+   "kod": "erzurum",
+   "neden": "bos"
+  },
+  {
+   "kod": "giresun",
+   "neden": "bos"
+  },
+  {
+   "kod": "isparta",
+   "neden": "bos"
+  },
+  {
+   "kod": "istanbul",
+   "neden": "bos"
+  },
+  {
+   "kod": "kahramanmaras",
+   "neden": "bos"
+  },
+  {
+   "kod": "kayseri",
+   "neden": "az"
+  },
+  {
+   "kod": "kirikkale",
+   "neden": "bos"
+  },
+  {
+   "kod": "kirklareli",
+   "neden": "bos"
+  },
+  {
+   "kod": "kirsehir",
+   "neden": "bos"
+  },
+  {
+   "kod": "kocaeli",
+   "neden": "bos"
+  },
+  {
+   "kod": "kutahya",
+   "neden": "bos"
+  },
+  {
+   "kod": "manisa",
+   "neden": "bos"
+  },
+  {
+   "kod": "mardin",
+   "neden": "bos"
+  },
+  {
+   "kod": "mersin",
+   "neden": "bos"
+  },
+  {
+   "kod": "mugla",
+   "neden": "bos"
+  },
+  {
+   "kod": "rize",
+   "neden": "bos"
+  },
+  {
+   "kod": "usak",
+   "neden": "az"
+  },
+  {
+   "kod": "yalova",
+   "neden": "bos"
+  }
+ ],
  "engellendi": false,
  "sureDoldu": false
 }
