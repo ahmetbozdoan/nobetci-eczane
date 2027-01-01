@@ -47,11 +47,10 @@ Zamanlayıcı (sunucuda) -> Node.js botu -> kontrol -> JSON dosyaları -> pofito
 
 ### 1. Bot (`bot/`, Node.js)
 
-- **Kaynak 1 Ocak 2027'de değişti.** nobetcieczane.org yerine resmî kaynaklar okunur: 54 il e-Devlet'teki TİTCK sorgusundan, İzmir, Trabzon, Kayseri ve Denizli büyükşehir belediyelerinin yayınından. Kalan 23 il ve KKTC için `durum` alanı `yok` olur, uygulama bu illerde listenin olmadığını yazar.
-- İstanbul (eczacı odası sitesi oturum anahtarıyla korunuyor) ve Bursa (oda sitesi botlara 403 veriyor) yazılı izin olmadan alınmaz. e-Nabız'ın `robots.txt` dosyası sorguyu kapattığı için kullanılmaz.
-- Kayseri ve Denizli listenin gününü yazmaz. Liste dünküyle aynıysa `bayat` sayılıp reddedilir; nöbet 18:00'de başlar sayılır. Bir kaynak botu reddederse yalnız o kaynak bırakılır.
-- e-Devlet'te konum ayrı bir sayfadadır. Her eczanenin konumu bir kez sorulur ve `durum.json` içindeki `konumlar`da saklanır. İstekler arasında en az 1, iller arasında 3 saniye beklenir; bot kendini açık bir adla tanıtır.
-- Her gün birkaç kez başlar; her çalışma yalnız o dilimde alınmamış illeri sorar. Akşam çalışması e-Devlet'ten yarının listesini de alır.
+- **Kaynak 1 Ocak 2027'de değişti.** nobetcieczane.org yerine yalnız e-Nabız ve e-Devlet'teki TİTCK sorgusu okunur (hesap sahibinin kararı; başka kaynak kullanılmaz). 54 il ikisinden, 20 il yalnız e-Nabız'dan gelir. Kalan 7 il ve KKTC için `durum` alanı `yok` olur, uygulama bu illerde listenin olmadığını yazar.
+- e-Nabız konumu, e-Devlet telefonu verir. Kayıtlar ilçe ve ada, olmazsa ilçe ve adrese göre eşlenir. e-Nabız'da olmayan eczanenin konumu e-Devlet'in harita sayfasından bir kez sorulur ve `durum.json` içindeki `konumlar`da saklanır.
+- e-Nabız'ın `robots.txt` dosyası `?` içeren adresleri genel olarak kapatır; kullanım hesap sahibinin kararıdır. Bot kendini açık bir adla tanıtır, seyrek sorar. Bir kaynak 403, 429 ya da bot doğrulaması verirse o çalışmada bir daha sorulmaz.
+- Her gün birkaç kez başlar; her çalışma yalnız o dilimde alınmamış illeri sorar. Akşam çalışması yarının listesini de alır.
 - 403 ya da bot doğrulaması gelirse durur, aşmayı denemez. 50 dakikayı aşarsa topladığını kaydedip durur.
 
 ### 2. Kontrol

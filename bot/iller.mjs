@@ -22,19 +22,17 @@ konya kutahya malatya manisa kahramanmaras mardin mugla mus nevsehir nigde ordu 
 sivas tekirdag tokat trabzon tunceli sanliurfa usak van yozgat zonguldak aksaray bayburt karaman kirikkale
 batman sirnak bartin ardahan igdir yalova karabuk kilis osmaniye duzce`.trim().split(/\s+/);
 
-// e-Devlet'teki TİTCK sorgusu bu iller için "bulunamadı" diyor (1 Ocak 2027'de bütün iller denendi).
-// Belediyesi de yayımlamıyorsa
-// uygulama bu illerde listenin olmadığını söyler. e-Devlet vermeye başlarsa il buradan çıkarılır.
-const LISTESIZ = new Set(`
-artvin aydin bitlis burdur bursa edirne eskisehir hakkari istanbul kirsehir konya malatya mus
-ordu rize sanliurfa van zonguldak batman sirnak bartin yalova kilis kktc`.trim().split(/\s+/));
+// 1 Ocak 2027'de bütün iller iki kaynakta da denendi. Bu iller e-Devlet'te boş, yalnız e-Nabız'da var.
+const YALNIZ_ENABIZ = new Set(`
+artvin aydin burdur bursa denizli edirne eskisehir istanbul izmir kayseri kirsehir konya ordu rize trabzon
+sanliurfa batman sirnak bartin yalova`.trim().split(/\s+/));
 
-// Listesini belediyesinin yayımladığı iller; kaynak adı il koduyla aynıdır.
-const BELEDIYELER = new Set(['izmir', 'trabzon', 'kayseri', 'denizli']);
+// Bu iller iki kaynakta da boş. Uygulama bu illerde listenin olmadığını söyler. Kaynaklar vermeye başlarsa il buradan çıkarılır.
+const LISTESIZ = new Set('bitlis hakkari malatya mus van zonguldak kilis kktc'.split(' '));
 
 const kaynak = (kod) => {
-  if (BELEDIYELER.has(kod)) return kod;
-  return LISTESIZ.has(kod) ? 'yok' : 'edevlet';
+  if (LISTESIZ.has(kod)) return 'yok';
+  return YALNIZ_ENABIZ.has(kod) ? 'enabiz' : 'edevlet';
 };
 
 export const ILLER = ADLAR.trim().split(/\s+/).map((satir) => {

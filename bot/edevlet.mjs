@@ -54,10 +54,10 @@ export function haritaOku(html, hamAd) {
   return k.enlem === null ? null : k;
 }
 
-/** Aynı eczane haftalar sonra yine nöbetçi olur; konumu bir kez sorulur. Taşınırsa adresi, dolayısıyla anahtarı değişir. */
+/** e-Nabız'da bulunmayan konum harita sayfasından alınır. Aynı eczane haftalar sonra yine nöbetçi olur; konumu bir kez sorulur. Taşınırsa adresi, dolayısıyla anahtarı değişir. */
 export const konumAnahtari = (e) => [e.il, e.ilce, e.ad, e.adres].join('|');
 
-async function gunuCek(oturum, il, gun, { bekle, konumlar }) {
+async function gunuCek(oturum, il, gun, { bekle, konumlar, esi }) {
   const form = await oturum(SAYFA);
   const tarih = [...form.govde.matchAll(/name="nobetTarihi"[^>]*value="([^"]+)"/g)][gun]?.[1];
   if (!tarih) throw new Error('e-Devlet sayfası değişmiş: tarih yok');
@@ -82,9 +82,14 @@ async function gunuCek(oturum, il, gun, { bekle, konumlar }) {
     sonuc = await oturum(sonuc.url);
   }
   const { eczaneler, atilan } = tabloOku(sonuc.govde, il.kod);
+  // Sütunlar kaymışsa telefonlar kaybolur; yanlış bilgi yayımlamaktansa kaynak bozuk sayılır.
+  const telsiz = eczaneler.filter((e) => e.tel === null).length;
+  if (telsiz >= 5 && telsiz > eczaneler.length / 2) throw new Error('e-Devlet sayfası değişmiş: telefonlar yok');
   for (const e of eczaneler) {
     const anahtar = konumAnahtari(e);
-    if (!konumlar[anahtar] && e.sira !== undefined) {
+    const es = esi(e);
+    if (es?.enlem) konumlar[anahtar] = [es.enlem, es.boylam];
+    else if (!konumlar[anahtar] && e.sira !== undefined) {
       await bekle(ADIM_ARASI);
       const k = haritaOku((await oturum(`${SAYFA}?harita=Goster&index=${e.sira}`)).govde, e.hamAd);
       if (k) konumlar[anahtar] = [k.enlem, k.boylam];
@@ -93,14 +98,14 @@ async function gunuCek(oturum, il, gun, { bekle, konumlar }) {
     delete e.sira;
     delete e.hamAd;
   }
-  return { eczaneler, atilan, telsiz: eczaneler.filter((e) => e.tel === null).length };
+  return { eczaneler, atilan };
 }
 
 /** Bir ilin bugünkü, istenirse yarınki listesi. Bulunan konumlar `konumlar`a eklenir. */
-export async function edevletCek(il, { fetch, bekle, konumlar, yarin }) {
+export async function edevletCek(il, { fetch, bekle, konumlar, yarin, esi }) {
   const oturum = iste(fetch);
-  const bugun = await gunuCek(oturum, il, 0, { bekle, konumlar });
+  const bugun = await gunuCek(oturum, il, 0, { bekle, konumlar, esi });
   if (!yarin || bugun.eczaneler.length === 0) return { ...bugun, yarin: [] };
   await bekle(ADIM_ARASI);
-  return { ...bugun, yarin: (await gunuCek(oturum, il, 1, { bekle, konumlar })).eczaneler };
+  return { ...bugun, yarin: (await gunuCek(oturum, il, 1, { bekle, konumlar, esi })).eczaneler };
 }

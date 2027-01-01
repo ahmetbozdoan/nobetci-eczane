@@ -5,12 +5,12 @@ import { ILLER } from './iller.mjs';
 import { konumuSina } from './konum.mjs';
 import { denetle, birlestir, nobetGunu } from './denetle.mjs';
 import { cekIl } from './cek.mjs';
-import { EngelHatasi } from './iste.mjs';
 
 const ISTEK_ARASI = 3000;
 // İş akışının 65 dakikalık sınırından önce durup toplananı kaydetmek için. Olağan çalışma çok daha kısadır;
 // uzayan, konumu henüz bilinmeyen eczanelerin tek tek sorulduğu ilk haftalardır.
 const SURE_SINIRI = 50 * 60_000;
+const KAYNAK_SAYISI = 2;
 const BOS_IL = { guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [] };
 
 /** Makinenin saat diliminden bağımsız Türkiye saati: 2026-12-29T17:30:00+03:00 */
@@ -48,9 +48,6 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
 
   const engelli = new Set();
   for (const kod of kodlar) {
-    const il = iller.find((i) => i.kod === kod);
-    // Botu istemeyen kaynağa bu çalışmada bir daha gidilmez; öbür kaynaklar sürer.
-    if (engelli.has(il.kaynak)) continue;
     if (simdi().getTime() - basla > SURE_SINIRI) {
       ozet.sureDoldu = true;
       break;
@@ -60,14 +57,12 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     const onceki = yeni.iller[kod] ?? BOS_IL;
     let sonuc = null;
     try {
-      sonuc = await cek(il, { konumlar: yeni.konumlar, yarin, simdi: simdi() });
-    } catch (hata) {
-      if (hata instanceof EngelHatasi) {
-        ozet.engellendi = true;
-        engelli.add(il.kaynak);
-        continue;
-      }
+      sonuc = await cek(iller.find((i) => i.kod === kod), { konumlar: yeni.konumlar, yarin, engelli });
+    } catch {
+      // Ret nedeni aşağıda "ag" olarak yazılır.
     }
+    ozet.engellendi = engelli.size > 0;
+    if (engelli.size === KAYNAK_SAYISI) break;
     const an = simdi();
     const { kabul, neden } = sonuc ? denetle(sonuc, onceki, an) : { kabul: false, neden: 'ag' };
     const sayi = sonuc?.eczaneler.length ?? 0;

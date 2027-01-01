@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cekIl } from '../cek.mjs';
-import { konumAnahtari, tabloOku } from '../edevlet.mjs';
+import { edevletCek, konumAnahtari, tabloOku } from '../edevlet.mjs';
+import { enabizOku } from '../enabiz.mjs';
 import { EngelHatasi } from '../iste.mjs';
-import { ilcesi, izmirOku } from '../izmir.mjs';
 import { basHarf, eczaneAdi, telefon } from '../metin.mjs';
 
 // Örnek kayıtlar uydurmadır; biçim kaynaktaki gibidir (kapanmayan hücreler dahil).
@@ -24,7 +24,7 @@ function ortam(yanitlar, ek = {}) {
   const cagri = [];
   const beklemeler = [];
   return {
-    cagri, beklemeler, konumlar: {}, yarin: false,
+    cagri, beklemeler, konumlar: {}, yarin: false, engelli: new Set(), esi: () => undefined,
     bekle: async (ms) => { beklemeler.push(ms); },
     fetch: async (url, { method, headers, body }) => {
       cagri.push({ url, method, headers, veri: body && Object.fromEntries(body) });
@@ -47,13 +47,13 @@ test('e-Devlet: form, yönlendirme, kuyruk, liste ve konum', async () => {
     tablo(satir()),
     harita('ÖRNEK'),
   ]);
-  const sonuc = await cekIl(BAYBURT, o);
+  const sonuc = await edevletCek(BAYBURT, o);
   assert.deepEqual(sonuc, {
     eczaneler: [{
       il: 'bayburt', ilce: 'Merkez', ad: 'Örnek Eczanesi', adres: 'Deneme Mahallesi No:1', tel: '+904580000000',
       enlem: 40.25, boylam: 40.22, baslangic: '2027-01-01T08:30:00+03:00', bitis: '2027-01-02T08:30:00+03:00',
     }],
-    atilan: 0, telsiz: 0, yarin: [],
+    atilan: 0, yarin: [],
   });
   assert.equal(o.cagri[0].headers['User-Agent'], 'NobetciEczaneBot/1.0');
   assert.deepEqual([o.cagri[1].method, o.cagri[1].veri.ilkod, o.cagri[1].veri.nobetTarihi, o.cagri[1].veri.token], ['POST', '69', '01/01/2027', '{form}']);
@@ -67,7 +67,7 @@ test('e-Devlet: bilinen konum yeniden sorulmaz, yarın ayrı döner', async () =
   const yarinki = tablo(satir({ ad: 'İKİNCİ', bas: '08:30 02/01/2027', bit: '08:30 03/01/2027' }));
   const o = ortam([FORM, tablo(satir()), FORM, yarinki, harita('İKİNCİ')], { yarin: true });
   o.konumlar[konumAnahtari({ il: 'bayburt', ilce: 'Merkez', ad: 'Örnek Eczanesi', adres: 'Deneme Mahallesi No:1' })] = [40.1, 40.2];
-  const { eczaneler, yarin } = await cekIl(BAYBURT, o);
+  const { eczaneler, yarin } = await edevletCek(BAYBURT, o);
   assert.equal(eczaneler[0].enlem, 40.1);
   assert.deepEqual(yarin.map((e) => [e.ad, e.enlem]), [['İkinci Eczanesi', 40.25]]);
   assert.equal(o.cagri[3].veri.nobetTarihi, '02/01/2027');
@@ -77,7 +77,7 @@ test('e-Devlet: bilinen konum yeniden sorulmaz, yarın ayrı döner', async () =
 test('e-Devlet: başka eczanenin haritası ve kutu dışı konum kullanılmaz', async () => {
   for (const sayfa of [harita('BAŞKA'), harita('ÖRNEK', 0, 0), 'boş']) {
     const o = ortam([FORM, tablo(satir()), sayfa]);
-    const { eczaneler } = await cekIl(BAYBURT, o);
+    const { eczaneler } = await edevletCek(BAYBURT, o);
     assert.deepEqual([eczaneler[0].enlem, eczaneler[0].boylam], [null, null]);
     assert.deepEqual(o.konumlar, {});
   }
@@ -99,58 +99,72 @@ test('e-Devlet: onaysız, adsız, saati bozuk ve 36 saatten uzun nöbet atılır
 test('çekme: 403, 429 ve bot doğrulaması engeldir, tekrar denenmez', async () => {
   for (const y of [[403], [429], [200, '<script src="https://challenges.cloudflare.com/x"></script>']]) {
     const o = ortam([y]);
-    await assert.rejects(cekIl(BAYBURT, o), EngelHatasi);
+    await assert.rejects(edevletCek(BAYBURT, o), EngelHatasi);
     assert.equal(o.cagri.length, 1);
   }
 });
 
-test('çekme: geçici hatada 10 saniye sonra bir tekrar, kalıcı hata engel sayılmaz', async () => {
-  const o = ortam([[500], FORM, tablo(satir()), harita('ÖRNEK')]);
-  assert.equal((await cekIl(BAYBURT, o)).eczaneler.length, 1);
-  assert.equal(o.beklemeler[0], 10_000);
-  await assert.rejects(cekIl(BAYBURT, ortam([[500], [500]])), (h) => !(h instanceof EngelHatasi));
-});
-
 test('çekme: başka siteye yönlendirme izlenmez', async () => {
   const disari = [302, '', { location: 'https://example.com/' }];
-  await assert.rejects(cekIl(BAYBURT, ortam([disari, disari])), /HTTP 302/);
+  await assert.rejects(edevletCek(BAYBURT, ortam([disari])), /HTTP 302/);
 });
 
 test('çekme: bitmeyen kuyruk bırakılır', async () => {
-  const o = ortam([...Array(2)].flatMap(() => [FORM, KUYRUK, ...Array(15).fill('{"requestStatus":"RESUMING"}')]));
-  await assert.rejects(cekIl(BAYBURT, o), /kuyruğu bitmedi/);
+  const o = ortam([FORM, KUYRUK, ...Array(15).fill('{"requestStatus":"RESUMING"}')]);
+  await assert.rejects(edevletCek(BAYBURT, o), /kuyruğu bitmedi/);
 });
 
-const izmir = (ek = {}) => izmirOku(JSON.stringify([{
-  Tarih: '2027-01-01T08:00:00', LokasyonY: '27.15', LokasyonX: '38.42', BolgeAciklama: '', Adi: 'ÖRNEK ECZANESİ',
-  Telefon: '02320000000', Adres: 'DENEME MAH. IRMAK CAD. NO:1/C', Bolge: 'BUCA 1', ...ek,
-}]));
+const nSatir = (ek = {}) => {
+  const e = { ilce: 'MERKEZ', ad: '&#xD6;RNEK', adres: 'DENEME MAHALLES&#x130; NO:1', lat: '40.25', bas: '01-01-2027', s: '08:30', bit: '02-01-2027', ...ek };
+  return `<tr onclick="javascript:initEczaneMap('${e.lat}', '40.22', 'X', 'Y');" onmouseover="this.style.cursor='pointer';"> <td>${e.ilce}</td>
+    <td>${e.ad}</td> <td>${e.adres} </td> <td>${e.bas} <br /> ${e.s} </td> <td>${e.bit} <br /> 08:30</td> </tr>`;
+};
+const nTablo = (...s) => `<table id="tblnEczaneler"><thead><tr><th>x</th></tr></thead> <tbody> ${s.join('')} </tbody></table>`;
 
-test('İzmir: kayıt çevrilir', () => {
-  assert.deepEqual(izmir(), {
-    eczaneler: [{
-      il: 'izmir', ilce: 'Buca', ad: 'Örnek Eczanesi', adres: 'Deneme Mah. Irmak Cad. No:1/C', tel: '+902320000000',
-      enlem: 38.42, boylam: 27.15, baslangic: '2027-01-01T09:00:00+03:00', bitis: '2027-01-02T09:00:00+03:00',
-    }],
-    atilan: 0, telsiz: 0, yarin: [],
+test('e-Nabız: kayıt çevrilir, saati bozuk ve adsız kayıt atılır', () => {
+  const { eczaneler, atilan } = enabizOku(nTablo(nSatir(), nSatir({ bit: '?' }), nSatir({ ad: '' }), nSatir({ bit: '05-01-2027' }), nSatir({ lat: '0' })), 'bayburt');
+  assert.deepEqual(eczaneler[0], {
+    il: 'bayburt', ilce: 'Merkez', ad: 'Örnek Eczanesi', adres: 'Deneme Mahallesi No:1', tel: null, enlem: 40.25, boylam: 40.22,
+    baslangic: '2027-01-01T08:30:00+03:00', bitis: '2027-01-02T08:30:00+03:00',
   });
-  assert.equal(izmir({ Tarih: null }).atilan, 1);
-  assert.throws(() => izmirOku('{"hata":1}'), /değişmiş/);
+  assert.deepEqual([eczaneler.length, atilan, eczaneler[1].enlem], [2, 3, null]);
+  assert.deepEqual(enabizOku(nTablo(), 'x').eczaneler, []);
+  assert.throws(() => enabizOku('<p>bakım</p>', 'x'), /tablo yok/);
 });
 
-test('İzmir: açıklamadaki saat nöbetin bitişidir', () => {
-  const bitis = (BolgeAciklama) => izmir({ BolgeAciklama }).eczaneler[0].bitis.slice(0, 16);
-  assert.equal(bitis('24:00DEN SONRA- ÇAMDİBİ'), '2027-01-02T00:00');
-  assert.equal(bitis("01:00'DEN SONRA- ŞİRİNYER "), '2027-01-02T01:00');
-  assert.equal(bitis('24:00A KADAR'), '2027-01-02T00:00');
-  assert.equal(bitis('19:00 DAN SONRA- İCAP NÖBETİ TUTULMAKTADIR.'), '2027-01-01T19:00');
+test('birleştirme: konum e-Nabız, telefon e-Devlet; harita sorulmaz, eksik eczane eklenir', async () => {
+  const o = ortam([nTablo(nSatir(), nSatir({ ad: 'YALNIZ NABIZ', adres: 'B' })), FORM, tablo(satir())]);
+  const { eczaneler } = await cekIl(BAYBURT, o);
+  assert.deepEqual(eczaneler.map((e) => [e.ad, e.tel, e.enlem]), [['Örnek Eczanesi', '+904580000000', 40.25], ['Yalnız Nabız Eczanesi', null, 40.25]]);
+  assert.match(o.cagri[0].url, /ilKodu=69&ilceKodu=Tumu&nobetGunu=0$/);
 });
 
-test('İzmir: bölgeden ilçe', () => {
-  assert.deepEqual(
-    ['BORNOVA 3', ' ATATÜRK OSMANGAZİ', 'ESKİ FOÇA', 'SEFERİHİSAR-SIĞACIK BÖLGESİ', 'URLA 2 ', 'KINIK', 'YENİ BÖLGE'].map(ilcesi),
-    ['Bornova', 'Bornova', 'Foça', 'Seferihisar', 'Urla', 'Kınık', 'Yeni Bölge'],
-  );
+test('birleştirme: adı farklı yazılmış aynı adres tek eczanedir', async () => {
+  const o = ortam([nTablo(nSatir({ ad: 'YENİ ÖRNEK' })), FORM, tablo(satir())]);
+  assert.deepEqual((await cekIl(BAYBURT, o)).eczaneler.map((e) => e.ad), ['Örnek Eczanesi']);
+});
+
+test('birleştirme: e-Nabız yarın sayfasındaki bugünkü kayıtlar yarına yazılmaz', async () => {
+  const yarinki = nSatir({ ad: 'YARIN', adres: 'C', bas: '02-01-2027', bit: '03-01-2027' });
+  const o = ortam([nTablo(nSatir()), nTablo(nSatir(), yarinki)], { yarin: true });
+  const s = await cekIl({ ...BAYBURT, kaynak: 'enabiz' }, o);
+  assert.deepEqual([s.eczaneler.map((e) => e.ad), s.yarin.map((e) => e.ad)], [['Örnek Eczanesi'], ['Yarın Eczanesi']]);
+});
+
+test('birleştirme: bir kaynak düşerse öbürü yeter, geçici hatada 10 saniye sonra bir tekrar', async () => {
+  const o = ortam([[500], [500], FORM, tablo(satir()), harita('ÖRNEK')]);
+  assert.equal((await cekIl(BAYBURT, o)).eczaneler.length, 1);
+  assert.equal(o.beklemeler[0], 10_000);
+  assert.equal(o.engelli.size, 0);
+  await assert.rejects(cekIl({ ...BAYBURT, kaynak: 'enabiz' }, ortam([[500], [500]])), /yanıt vermedi/);
+});
+
+test('birleştirme: engelleyen kaynağa bir daha gidilmez', async () => {
+  const o = ortam([[403], FORM, tablo(satir()), harita('ÖRNEK'), FORM, tablo(satir())]);
+  await cekIl(BAYBURT, o);
+  assert.deepEqual([...o.engelli], ['enabiz']);
+  await cekIl(BAYBURT, o);
+  assert.equal(o.cagri.filter((c) => c.url.includes('enabiz')).length, 1);
 });
 
 test('metin: Türkçe büyük harf, ad ve telefon', () => {

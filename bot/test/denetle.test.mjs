@@ -8,9 +8,9 @@ const ecz = (ek = {}) => ({
   il: 'konya', ilce: 'Meram', ad: 'Deneme', adres: 'x', tel: '+903320000000', enlem: 37.8, boylam: 32.4,
   baslangic: '2026-12-29T19:00:00+03:00', bitis: '2026-12-30T08:30:00+03:00', ...ek,
 });
-const sonuc = (n, { telsiz = 0, atilan = 0, ek = {} } = {}) => ({
-  eczaneler: Array.from({ length: n }, (_, i) => ecz({ ad: `E${i}`, ...ek, ...(i < telsiz ? { tel: null } : {}) })),
-  telsiz, atilan,
+const sonuc = (n, { atilan = 0, ek = {} } = {}) => ({
+  eczaneler: Array.from({ length: n }, (_, i) => ecz({ ad: `E${i}`, ...ek })),
+  atilan,
 });
 const once = (azSayi = null, eczaneler = [ecz()]) => ({
   guncellendi: null, sayilar: [10, 10, 10], ustUsteRet: 0, sonRet: null, azSayi, eczaneler,
@@ -52,19 +52,13 @@ test('ikinci düşük sayı yakınsa ya da eski nöbet kalmadıysa kabul edilir'
   assert.deepEqual(denetle(sonuc(1), once(null, bitmis), AKSAM), ret('az'));
 });
 
-test('iki eczaneli ilde bir telefonsuz kayıt ili düşürmez', () => {
-  assert.deepEqual(denetle(sonuc(2, { telsiz: 1 }), undefined, AKSAM), KABUL);
-});
-
 test('atılan kayıt %10 üstündeyse reddedilir', () => {
   assert.deepEqual(denetle(sonuc(18, { atilan: 3 }), undefined, AKSAM), ret('eksik'));
   assert.deepEqual(denetle(sonuc(18, { atilan: 2 }), undefined, AKSAM), KABUL);
 });
 
-test('telefon eksikliği ili ancak çoğunluktaysa düşürür (Gaziantep: 22 kayıtta 6)', () => {
-  assert.deepEqual(denetle(sonuc(22, { telsiz: 6 }), undefined, AKSAM), KABUL);
-  assert.deepEqual(denetle(sonuc(22, { telsiz: 12 }), undefined, AKSAM), ret('eksik'));
-  assert.deepEqual(denetle(sonuc(2, { telsiz: 2 }), undefined, AKSAM), KABUL);
+test('telefonsuz il kabul edilir: e-Nabız telefon vermez', () => {
+  assert.deepEqual(denetle(sonuc(22, { ek: { tel: null } }), undefined, AKSAM), KABUL);
 });
 
 test('geçmişi olmayan ilde tek kayıt kabul edilir', () => {
@@ -84,17 +78,3 @@ test('birleştirme: aynı günde kaynağın çıkardığı eczane düşer', () =
 });
 
 test('nöbet günü başlangıç tarihidir', () => assert.equal(nobetGunu(ecz()), '2026-12-29'));
-
-test('gününü yazmayan kaynak dünün listesini veriyorsa bayat', () => {
-  const bugun = { baslangic: '2026-12-30T18:00:00+03:00', bitis: '2026-12-31T08:30:00+03:00' };
-  const dun = once(null, [ecz({ ad: 'E0' }), ecz({ ad: 'E1' })]);
-  const yeni = (n, tarihsiz) => ({ ...sonuc(n, { ek: bugun }), tarihsiz });
-  const dene = (s, o) => denetle(s, { ...o, sayilar: [] }, SABAH);
-  // sonuc() adı ek'ten önce yazar; kayıtlar E0, E1, E2 adını alır.
-  assert.deepEqual(dene(yeni(2, true), dun), ret('bayat'));
-  assert.deepEqual(dene(yeni(3, true), dun), KABUL);
-  assert.deepEqual(dene(yeni(2, false), dun), KABUL);
-  assert.deepEqual(dene(yeni(2, true), once(null, [])), KABUL);
-  // Aynı gün yeniden sorulunca liste elbette aynıdır.
-  assert.deepEqual(dene(yeni(2, true), once(null, [ecz({ ad: 'E0', ...bugun }), ecz({ ad: 'E1', ...bugun })])), KABUL);
-});

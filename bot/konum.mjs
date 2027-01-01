@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const KUTULAR = JSON.parse(readFileSync(new URL('./ilce-kutulari.json', import.meta.url), 'utf8'));
 const EN_COK_KM = 10;
 
-const sade = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+export const sade = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Kaynak "Merkez", sınır verisi "Bolu Merkez" yazar; ikisi aynı anahtara iner. */
 export const yerAnahtari = (il, ilce) => {

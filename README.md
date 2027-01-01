@@ -7,12 +7,12 @@ Reklamsız, ücretsiz nöbetçi eczane uygulaması. Şu an yalnızca veriyi topl
 
 ## Bot
 
-54 ilin listesini e-Devlet'teki TİTCK sorgusundan, İzmir, Trabzon, Kayseri ve Denizli'ninkini
-büyükşehir belediyelerinin yayınından okur, denetler ve tek JSON dosyası üretir. Bu kaynaklar kalan 23 ili ve KKTC'yi vermez (`bot/iller.mjs`). npm bağımlılığı yok, Node.js 24 yeter.
+Listeyi yalnız iki resmî kaynaktan okur: e-Nabız (konumları verir) ve e-Devlet'teki TİTCK sorgusu (telefonları verir).
+İkisini birleştirir, denetler ve tek JSON dosyası üretir. 7 il ve KKTC iki kaynakta da yoktur (`bot/iller.mjs`). npm bağımlılığı yok, Node.js 24 yeter.
 
 ```
 npm test
-node bot/calistir.mjs tam veri     # 58 il; ilk çalışma konumları da sorduğu için uzun sürer
+node bot/calistir.mjs tam veri     # 74 il
 node bot/calistir.mjs eksik veri   # yalnız yenilenmemiş iller
 node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 ```
