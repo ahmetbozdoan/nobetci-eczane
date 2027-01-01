@@ -2,7 +2,7 @@ name: nobet
 
 on:
   schedule:
-    # Saatler UTC; Türkiye 3 saat ileride. Kaynak liste her sabah 09:00 dolayında yenilenir, ertesi günü önceden vermez.
+    # Saatler UTC; Türkiye 3 saat ileride. Nöbet sabah 08:00-09:30 arasında değişir; akşam çalışması yarını da alır.
     # Her çalışma yalnız o dilimde (09:00 ya da 17:00'den beri) alınmamış illeri sorar: ilk başarılı çalışma
     # listeyi tamamlar, sonrakiler siteye yük bindirmez. GitHub bir saati atlarsa bir sonraki telafi eder.
     - cron: '7 6 * * *'
@@ -36,7 +36,7 @@ concurrency:
 jobs:
   topla:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 65
     env:
       MOD: ${{ inputs.mod || 'eksik' }}
       # Depo herkese açık: eczane kaydı buraya yazılmaz, sunucuda tutulur.

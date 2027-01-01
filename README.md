@@ -7,11 +7,12 @@ Reklamsız, ücretsiz nöbetçi eczane uygulaması. Şu an yalnızca veriyi topl
 
 ## Bot
 
-81 il ve KKTC sayfasını nobetcieczane.org'dan okur, denetler ve tek JSON dosyası üretir. npm bağımlılığı yok, Node.js 24 yeter.
+54 ilin listesini e-Devlet'teki TİTCK sorgusundan, İzmir'inkini İzmir Büyükşehir Belediyesi'nin açık verisinden okur,
+denetler ve tek JSON dosyası üretir. Bu kaynaklar kalan 26 ili ve KKTC'yi vermez (`bot/iller.mjs`). npm bağımlılığı yok, Node.js 24 yeter.
 
 ```
 npm test
-node bot/calistir.mjs tam veri     # 82 sayfa, istekler arası 3 saniye
+node bot/calistir.mjs tam veri     # 55 il; ilk çalışma konumları da sorduğu için uzun sürer
 node bot/calistir.mjs eksik veri   # yalnız yenilenmemiş iller
 node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 ```

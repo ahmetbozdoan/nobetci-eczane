@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cekIl, EngelHatasi } from '../cek.mjs';
+import { EngelHatasi } from '../iste.mjs';
 import { calistir, eksikIller, apiUret, durumOku } from '../calistir.mjs';
+import { ILLER } from '../iller.mjs';
 import { sorunlar } from '../saglik.mjs';
 
 const T = (s) => new Date(`${s}+03:00`);
@@ -16,70 +17,25 @@ const ecz = (ek = {}) => ({
   baslangic: '2026-12-29T19:00:00+03:00', bitis: '2026-12-30T08:30:00+03:00', ...ek,
 });
 const ilDurumu = (ek = {}) => ({ guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [], ...ek });
-const html = (n = 1) => Array.from({ length: n }, (_, i) => `<script type="application/ld+json">${JSON.stringify({
-  '@type': 'Pharmacy', name: `E${i}`, telephone: '+90', address: { addressLocality: 'x', streetAddress: 'y' },
-  openingHoursSpecification: { validFrom: '2026-12-29T19:00:00+03:00', validThrough: '2026-12-30T08:30:00+03:00' },
-})}</script>`).join('');
-
-function sahteFetch(...yanitlar) {
-  const cagri = [];
-  const fetch = async (url, ayar) => {
-    cagri.push({ url, ayar });
-    const [status, govde] = yanitlar[cagri.length - 1];
-    return new Response(govde, { status });
-  };
-  return { fetch, cagri };
-}
-const cek = async (yanitlar) => {
-  const s = sahteFetch(...yanitlar);
-  const beklemeler = [];
-  const sonuc = await cekIl('konya', { fetch: s.fetch, bekle: async (ms) => beklemeler.push(ms) }).catch((e) => e);
-  return { sonuc, cagri: s.cagri, beklemeler };
-};
-
-test('çekme: doğru adres ve bot adı', async () => {
-  const { sonuc, cagri } = await cek([[200, 'sayfa']]);
-  assert.equal(sonuc, 'sayfa');
-  assert.equal(cagri[0].url, 'https://nobetcieczane.org/konya');
-  assert.equal(cagri[0].ayar.headers['User-Agent'], 'NobetciEczaneBot/1.0');
-});
-
-test('çekme: 403, 429 ve bot doğrulaması engeldir, tekrar denenmez', async () => {
-  const dogrulama = '<script src="https://challenges.cloudflare.com/x"></script>';
-  for (const yanit of [[403, ''], [429, ''], [200, dogrulama], [503, dogrulama]]) {
-    const { sonuc, cagri } = await cek([yanit]);
-    assert.ok(sonuc instanceof EngelHatasi, String(yanit[0]));
-    assert.equal(cagri.length, 1);
-  }
-});
-
-test('çekme: geçici hatada 10 saniye sonra bir tekrar', async () => {
-  const { sonuc, beklemeler } = await cek([[500, ''], [200, 'sayfa']]);
-  assert.equal(sonuc, 'sayfa');
-  assert.deepEqual(beklemeler, [10000]);
-});
-
-test('çekme: kalıcı hata ve yönlendirme engel sayılmaz', async () => {
-  for (const kod of [500, 301]) {
-    const { sonuc, cagri } = await cek([[kod, ''], [kod, '']]);
-    assert.ok(sonuc instanceof Error && !(sonuc instanceof EngelHatasi));
-    assert.equal(cagri.length, 2);
-  }
+const liste = (n = 1, ek = {}) => ({
+  eczaneler: Array.from({ length: n }, (_, i) => ecz({ ad: `E${i}` })), atilan: 0, telsiz: 0, yarin: [], ...ek,
 });
 
 const kos = async ({ durum = { iller: {} }, iller = UC, yanit = {}, mod = 'tam', simdi = AKSAM } = {}) => {
   const istenen = [];
   const beklemeler = [];
+  const ortam = [];
   const s = await calistir({
     mod, durum, iller, simdi: () => simdi,
     bekle: async (ms) => beklemeler.push(ms),
-    cek: async (kod) => {
+    cek: async ({ kod }, ek) => {
       istenen.push(kod);
+      ortam.push(ek);
       if (yanit[kod] instanceof Error) throw yanit[kod];
-      return yanit[kod] ?? html();
+      return yanit[kod] ?? liste();
     },
   });
-  return { ...s, istenen, beklemeler };
+  return { ...s, istenen, beklemeler, ortam };
 };
 
 test('akış: hepsi iyi', async () => {
@@ -108,7 +64,7 @@ test('akış: ağ hatası yalnız o ili etkiler, eski kayıtlar durur', async ()
 });
 
 test('akış: ret sayılır, sonraki kabul sıfırlar', async () => {
-  const ilk = await kos({ yanit: { b: '<html></html>' } });
+  const ilk = await kos({ yanit: { b: liste(0) } });
   assert.equal(ilk.durum.iller.b.ustUsteRet, 1);
   assert.deepEqual(ilk.durum.iller.b.sonRet, { neden: 'bos', sayi: 0 });
   const son = await kos({ durum: ilk.durum });
@@ -118,33 +74,67 @@ test('akış: ret sayılır, sonraki kabul sıfırlar', async () => {
 
 test('akış: düşük sayı hafızası ağ hatasını atlatır, kabulde silinir', async () => {
   const b = ilDurumu({ sayilar: [10, 10, 10], eczaneler: [ecz()] });
-  const bir = await kos({ durum: { iller: { b } }, yanit: { b: html(4) } });
+  const bir = await kos({ durum: { iller: { b } }, yanit: { b: liste(4) } });
   assert.equal(bir.durum.iller.b.azSayi, 4);
   const iki = await kos({ durum: bir.durum, yanit: { b: new Error('500') } });
   assert.equal(iki.durum.iller.b.azSayi, 4);
-  const uc = await kos({ durum: iki.durum, yanit: { b: html(4) } });
+  const uc = await kos({ durum: iki.durum, yanit: { b: liste(4) } });
   assert.ok(uc.ozet.kabul.includes('b'));
   assert.equal(uc.durum.iller.b.azSayi, null);
 });
 
-test('akış: 12 dakikada durur, toplananlar korunur', async () => {
+test('akış: 50 dakikada durur, toplananlar korunur', async () => {
   let an = AKSAM.getTime();
   const { durum, ozet } = await calistir({
     mod: 'tam', durum: { iller: {} }, iller: UC, bekle: async () => {}, simdi: () => new Date(an),
-    cek: async () => { an += 7 * 60_000; return html(); },
+    cek: async () => { an += 26 * 60_000; return liste(); },
   });
   assert.deepEqual(ozet, { denenen: 2, kabul: ['a', 'b'], ret: [], engellendi: false, sureDoldu: true });
   assert.equal(durum.iller.b.eczaneler.length, 1);
 });
 
 test('akış: en çok 7 sayı tutulur', async () => {
-  const { durum } = await kos({ durum: { iller: { a: ilDurumu({ sayilar: [9, 1, 1, 1, 1, 1, 1] }) } }, yanit: { a: html(2) } });
+  const { durum } = await kos({ durum: { iller: { a: ilDurumu({ sayilar: [9, 1, 1, 1, 1, 1, 1] }) } }, yanit: { a: liste(2) } });
   assert.deepEqual(durum.iller.a.sayilar, [1, 1, 1, 1, 1, 1, 2]);
 });
 
 test('akış: kaynağı kapalı il istenmez', async () => {
   const { istenen } = await kos({ iller: [IL('a'), IL('b', 'yok')] });
   assert.deepEqual(istenen, ['a']);
+});
+
+test('akış: yarının listesi yalnız akşam istenir ve bugünkünün yanına eklenir', async () => {
+  const sabah = await kos({ iller: [IL('b')], simdi: T('2026-12-29T09:12:00') });
+  assert.equal(sabah.ortam[0].yarin, false);
+  const yarinki = ecz({ ad: 'Yarın', baslangic: '2026-12-30T19:00:00+03:00', bitis: '2026-12-31T08:30:00+03:00' });
+  const aksam = await kos({ iller: [IL('b')], yanit: { b: liste(1, { yarin: [yarinki] }) } });
+  assert.equal(aksam.ortam[0].yarin, true);
+  assert.deepEqual(aksam.durum.iller.b.eczaneler.map((e) => e.ad), ['E0', 'Yarın']);
+  assert.deepEqual(aksam.durum.iller.b.sayilar, [1]);
+});
+
+test('akış: bulunan konumlar sonraki çalışmaya kalır', async () => {
+  const { durum } = await calistir({
+    mod: 'tam', durum: { iller: {}, konumlar: { eski: [38, 32] } }, iller: [IL('a')], bekle: async () => {}, simdi: () => AKSAM,
+    cek: async (_il, { konumlar }) => { konumlar.yeni = [39, 33]; return liste(); },
+  });
+  assert.deepEqual(durum.konumlar, { eski: [38, 32], yeni: [39, 33] });
+});
+
+test('akış: kapatılan ilin kaydı silinir, sağlık uyarısı vermez', async () => {
+  const b = ilDurumu({ ustUsteRet: 5, sonRet: { neden: 'bos', sayi: 0 } });
+  const { durum, ozet } = await kos({ iller: [IL('a'), IL('b', 'yok')], durum: { iller: { b } } });
+  assert.deepEqual(Object.keys(durum.iller), ['a']);
+  assert.deepEqual(sorunlar(durum, ozet), []);
+});
+
+test('il tablosu: plakalar ve kaynaklar', () => {
+  const il = (kod) => ILLER.find((i) => i.kod === kod);
+  assert.equal(ILLER.length, 82);
+  assert.deepEqual(['adana', 'ankara', 'istanbul', 'mersin', 'zonguldak', 'duzce'].map((k) => il(k).plaka), [1, 6, 34, 33, 67, 81]);
+  assert.equal(new Set(ILLER.map((i) => i.plaka)).size, 82);
+  assert.equal(ILLER.filter((i) => i.kaynak === 'edevlet').length, 54);
+  assert.deepEqual(['izmir', 'istanbul', 'kktc'].map((k) => il(k).kaynak), ['izmir', 'yok', 'yok']);
 });
 
 test('eksik iller', () => {

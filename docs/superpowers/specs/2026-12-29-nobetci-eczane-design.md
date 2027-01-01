@@ -47,10 +47,11 @@ Zamanlayıcı (sunucuda) -> Node.js botu -> kontrol -> JSON dosyaları -> pofito
 
 ### 1. Bot (`bot/`, Node.js)
 
-- `llms.txt` listesinden bir kez çıkarılıp depoya yazılan sabit listeyi gezer: 81 il ve KKTC, toplam 82 sayfa. Her sayfaya bir istek atar, istekler arasında 3 saniye bekler, kendini açık bir bot adıyla tanıtır.
-- Yalnızca `ld+json` içindeki `Pharmacy` kayıtlarını okur. HTML metnini ayıklamaya çalışmaz.
-- Her gün Türkiye saatiyle 09:07, 09:37, 10:07, 11:07, 13:07, 17:37, 18:37 ve 19:37'de başlar; her çalışma yalnız o dilimde alınmamış illeri sorar. Kaynak ertesi günün listesini önceden vermez **[Ö]** (30 Aralık 2026). 3 günde bir güncelleme yetmez, çünkü nöbetçi her gün değişir. **[Ö]** 09:00 yenilenmesinin gerçekte ne zaman tamamlandığı 3 günlük denemede ölçülür **[?]**.
-- 403 ya da bot doğrulaması gelirse durur, aşmayı denemez. 12 dakikayı aşarsa topladığını kaydedip durur.
+- **Kaynak 1 Ocak 2027'de değişti.** nobetcieczane.org yerine resmî kaynaklar okunur: 54 il e-Devlet'teki TİTCK sorgusundan, İzmir belediyenin açık verisinden. Kalan 26 il ve KKTC için `durum` alanı `yok` olur, uygulama bu illerde listenin olmadığını yazar.
+- İstanbul (eczacı odası sitesi oturum anahtarıyla korunuyor) ve Bursa (oda sitesi botlara 403 veriyor) yazılı izin olmadan alınmaz. e-Nabız'ın `robots.txt` dosyası sorguyu kapattığı için kullanılmaz.
+- e-Devlet'te konum ayrı bir sayfadadır. Her eczanenin konumu bir kez sorulur ve `durum.json` içindeki `konumlar`da saklanır. İstekler arasında en az 1, iller arasında 3 saniye beklenir; bot kendini açık bir adla tanıtır.
+- Her gün birkaç kez başlar; her çalışma yalnız o dilimde alınmamış illeri sorar. Akşam çalışması e-Devlet'ten yarının listesini de alır.
+- 403 ya da bot doğrulaması gelirse durur, aşmayı denemez. 50 dakikayı aşarsa topladığını kaydedip durur.
 
 ### 2. Kontrol
 

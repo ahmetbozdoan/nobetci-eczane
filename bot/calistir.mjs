@@ -2,20 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
 import { ILLER } from './iller.mjs';
-import { ayikla } from './ayikla.mjs';
 import { konumuSina } from './konum.mjs';
 import { denetle, birlestir, nobetGunu } from './denetle.mjs';
-import { cekIl, EngelHatasi } from './cek.mjs';
+import { cekIl } from './cek.mjs';
+import { EngelHatasi } from './iste.mjs';
 
 const ISTEK_ARASI = 3000;
-// İş akışının 20 dakikalık sınırından önce durup toplananı kaydetmek için.
-const SURE_SINIRI = 12 * 60_000;
+// İş akışının 65 dakikalık sınırından önce durup toplananı kaydetmek için. Olağan çalışma çok daha kısadır;
+// uzayan, konumu henüz bilinmeyen eczanelerin tek tek sorulduğu ilk haftalardır.
+const SURE_SINIRI = 50 * 60_000;
 const BOS_IL = { guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [] };
 
 /** Makinenin saat diliminden bağımsız Türkiye saati: 2026-12-29T17:30:00+03:00 */
 const turkiye = (an) => `${new Date(an.getTime() + 3 * 3600_000).toISOString().slice(0, 19)}+03:00`;
 
-const acikIller = (iller) => iller.filter((i) => i.kaynak === 'var').map((i) => i.kod);
+const acikIller = (iller) => iller.filter((i) => i.kaynak !== 'yok').map((i) => i.kod);
 
 /**
  * Son zamanlı çalışmadan (09:00 ya da 17:00 sonrası) beri yenilenmemiş ya da nöbet günü eskimiş iller.
@@ -33,9 +34,16 @@ export function eksikIller(durum, iller, simdi) {
 }
 
 export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
-  const yeni = { iller: { ...durum.iller } };
+  const acik = new Set(acikIller(iller));
+  const yeni = {
+    // Kapatılan ilin eski kaydı kalırsa sağlık denetimi onun için boşuna uyarır.
+    iller: Object.fromEntries(Object.entries(durum.iller).filter(([kod]) => acik.has(kod))),
+    konumlar: { ...durum.konumlar },
+  };
   const ozet = { denenen: 0, kabul: [], ret: [], engellendi: false, sureDoldu: false };
   const basla = simdi().getTime();
+  // Yarının listesi akşam istenir: sabahki çalışma onu zaten "bugün" olarak alır.
+  const yarin = turkiye(simdi()).slice(11, 13) >= '17';
   const kodlar = mod === 'eksik' ? eksikIller(durum, iller, simdi()) : acikIller(iller);
 
   for (const kod of kodlar) {
@@ -48,8 +56,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     const onceki = yeni.iller[kod] ?? BOS_IL;
     let sonuc = null;
     try {
-      sonuc = ayikla(await cek(kod), kod);
-      sonuc.eczaneler = sonuc.eczaneler.map(konumuSina);
+      sonuc = await cek(iller.find((i) => i.kod === kod), { konumlar: yeni.konumlar, yarin });
     } catch (hata) {
       if (hata instanceof EngelHatasi) {
         ozet.engellendi = true;
@@ -67,7 +74,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
         ustUsteRet: 0,
         sonRet: null,
         azSayi: null,
-        eczaneler: birlestir(onceki.eczaneler, sonuc.eczaneler, an),
+        eczaneler: birlestir(onceki.eczaneler, [...sonuc.eczaneler, ...sonuc.yarin].map(konumuSina), an),
       };
     } else {
       ozet.ret.push({ kod, neden });
@@ -90,7 +97,7 @@ export function apiUret(durum, iller, simdi) {
     olusturuldu: turkiye(simdi),
     yolServisi: YOL_SERVISI,
     iller: iller.map(({ kod, ad, kaynak }) => ({
-      kod, ad, durum: kaynak, guncellendi: durum.iller[kod]?.guncellendi ?? null,
+      kod, ad, durum: kaynak === 'yok' ? 'yok' : 'var', guncellendi: durum.iller[kod]?.guncellendi ?? null,
     })),
     eczaneler: acikIller(iller)
       .flatMap((kod) => durum.iller[kod]?.eczaneler ?? [])
@@ -119,7 +126,7 @@ if (import.meta.main) {
   fs.mkdirSync(klasor, { recursive: true });
   const { durum, ozet } = await calistir({
     mod, durum: durumOku(klasor), iller: ILLER, bekle, simdi: () => new Date(),
-    cek: (kod) => cekIl(kod, { fetch, bekle }),
+    cek: (il, ek) => cekIl(il, { fetch, bekle, ...ek }),
   });
   const api = apiUret(durum, ILLER, new Date());
   yaz(klasor, 'durum.json', durum, 1);

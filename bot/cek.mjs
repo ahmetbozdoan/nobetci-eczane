@@ -1,28 +1,17 @@
-const KAYNAK = 'https://nobetcieczane.org/';
+import { edevletCek } from './edevlet.mjs';
+import { EngelHatasi } from './iste.mjs';
+import { izmirCek } from './izmir.mjs';
 
-/** Kaynak botu istemiyor: çalışma durur, aşma denenmez. */
-export class EngelHatasi extends Error {}
+const KAYNAKLAR = { edevlet: edevletCek, izmir: izmirCek };
 
-async function dene(kod, fetch) {
-  const yanit = await fetch(KAYNAK + kod, {
-    headers: { 'User-Agent': 'NobetciEczaneBot/1.0', Accept: 'text/html' },
-    // Yönlendirme başka ilin sayfasına götürebilir; hata sayılır.
-    redirect: 'manual',
-    signal: AbortSignal.timeout(30_000),
-  });
-  const govde = await yanit.text();
-  const dogrulama = govde.includes('challenges.cloudflare.com') && !govde.includes('ld+json');
-  if (yanit.status === 403 || yanit.status === 429 || dogrulama) throw new EngelHatasi(`${kod}: HTTP ${yanit.status}`);
-  if (yanit.status !== 200) throw new Error(`${kod}: HTTP ${yanit.status}`);
-  return govde;
-}
-
-export async function cekIl(kod, { fetch, bekle }) {
+/** Geçici hatada bir kez yeniden dener. */
+export async function cekIl(il, ortam) {
+  const cek = KAYNAKLAR[il.kaynak];
   try {
-    return await dene(kod, fetch);
+    return await cek(il, ortam);
   } catch (hata) {
     if (hata instanceof EngelHatasi) throw hata;
-    await bekle(10_000);
-    return dene(kod, fetch);
+    await ortam.bekle(10_000);
+    return cek(il, ortam);
   }
 }
