@@ -35,6 +35,21 @@ final class DurumTest: XCTestCase {
         XCTAssertEqual(ankara().anaDurum(an("2026-12-29T19:31:00+03:00"), nereden: kizilay, yer: nil, ilKodu: "ankara"), .listeYok(ListeYok(bekleniyor: false, eDevlet: true)))
     }
 
+    func testListesiOlmayanIldeKomsuIlinEczanesiGosterilmez() {
+        // Gebze'deki eczane Tuzla'ya yakındır; İstanbul'un listesi yokken "en yakın" denirse yanıltır.
+        let gebze = eczane("Gebze", konum: Konum(enlem: 40.80, boylam: 29.43), il: "kocaeli")
+        let tuzla = Konum(enlem: 40.82, boylam: 29.30)
+        let l = Liste(olusturuldu: gece, iller: [IlDurumu(kod: "istanbul", ad: "İstanbul", varMi: false, guncellendi: nil),
+                                                 IlDurumu(kod: "kocaeli", ad: "Kocaeli", varMi: true, guncellendi: gece)], eczaneler: [gebze])
+        let yok = ListeYok(bekleniyor: false, eDevlet: false, ilKapali: true)
+        let yer = Yer(tur: .ilce, ad: "Tuzla", ilce: nil, il: "İstanbul", merkez: tuzla, kutu: Kutu(guney: 40.7, bati: 29.2, kuzey: 40.9, dogu: 29.5))
+        XCTAssertTrue(l.ilGerekli(gece, tuzla))
+        XCTAssertEqual(l.anaDurum(gece, nereden: tuzla, yer: nil, ilKodu: "istanbul"), .listeYok(yok))
+        XCTAssertEqual(l.anaDurum(gece, nereden: nil, yer: yer, ilKodu: nil), .listeYok(yok))
+        XCTAssertEqual(l.eksik(gece, yer: tuzla, ilKodu: "istanbul")?.durum, yok)
+        XCTAssertNotNil(acik(l.anaDurum(gece, nereden: Konum(enlem: 40.80, boylam: 29.42), yer: nil, ilKodu: "kocaeli")))
+    }
+
     func testKibristaKmsizListe() {
         let lefkosa = Konum(enlem: 35.19, boylam: 33.36)
         let l = liste(eczane("Şifa", konum: nil, il: "kktc", ilce: "Lefkoşa"), eczane("Mersin", konum: Konum(enlem: 36.1, boylam: 33.0), il: "mersin"))

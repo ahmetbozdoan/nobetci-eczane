@@ -17,6 +17,7 @@ struct Hakkinda: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Yazilar.hakkindaUcretsiz).acikYazi().solda().padding(.top, 8)
                     bolum(Yazilar.hakkindaResmiBaslik, Yazilar.hakkindaResmi)
+                    bolum(Yazilar.hakkindaKaynakBaslik, Yazilar.hakkindaKaynak)
                     bolum(Yazilar.hakkindaKonumBaslik, Yazilar.hakkindaKonum)
                     Toggle(isOn: Binding(get: { model.aracla }, set: { model.araclaDegisti($0) })) { Text(Yazilar.aracAnahtari).kalin().solda() }
                         .tint(.kirmizi)

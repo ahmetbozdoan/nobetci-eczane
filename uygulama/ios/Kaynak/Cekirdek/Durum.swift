@@ -4,6 +4,8 @@ import Foundation
 struct ListeYok: Equatable {
     let bekleniyor: Bool
     let eDevlet: Bool
+    /// Kaynaklar bu ilin listesini hiç vermiyor; beklemek ya da yeniden denemek işe yaramaz.
+    var ilKapali = false
 }
 
 /// Ana ekranın liste varken gösterebileceği haller.
@@ -36,7 +38,7 @@ let KKTC = Yer(tur: .il, ad: "KKTC", ilce: nil, il: "KKTC", merkez: Konum(enlem:
 extension Liste {
     /// Kendi ilinin listesine bakmak gerekiyor mu? Gerekmiyorsa il hiç hesaplanmaz.
     func ilGerekli(_ simdi: Date, _ nereden: Konum) -> Bool {
-        !acik(simdi).contains { e in
+        iller.contains { !$0.varMi } || !acik(simdi).contains { e in
             guard let k = e.konum else { return false }
             return uzaklik(nereden, k) <= CEVRE_KM
         }
@@ -49,6 +51,8 @@ extension Liste {
         let sonra = self.baslayacak(simdi)
         let kod = ilKodu ?? yer.map { Yazi.sade($0.il) }
         let yok = AnaDurum.listeYok(listeYok(simdi, kod))
+        // Komşu ilin eczanesi, kendi ilinin listesi bilinmeyen kişiye "en yakın" diye gösterilmez.
+        if kapali(kod) { return yok }
 
         guard let nereden = nereden else {
             guard let yer = yer else { return yok }
@@ -79,7 +83,10 @@ extension Liste {
         return yok
     }
 
+    private func kapali(_ il: String?) -> Bool { iller.contains { $0.kod == il && !$0.varMi } }
+
     private func listeYok(_ simdi: Date, _ il: String?) -> ListeYok {
+        if kapali(il) { return ListeYok(bekleniyor: false, eDevlet: false, ilKapali: true) }
         let son = iller.first { $0.kod == il }?.guncellendi ?? olusturuldu
         return ListeYok(bekleniyor: simdi.timeIntervalSince(son) < TAZE, eDevlet: il != "kktc")
     }

@@ -499,6 +499,7 @@ final class Model: ObservableObject {
         case .baslayacak(let e):
             return nereden != nil ? .enYakin(baslik: Yazilar.simdiYok, eczaneler: e, notVar: true) : .hepsi(baslik: Yazilar.simdiYok, eczaneler: e)
         case .listeYok(let d):
+            if d.ilKapali { return .mesaj(baslik: Yazilar.ilListesiYok, metin: Yazilar.ilListesiYokMetin, dugmeler: [.yerSec]) }
             var dugmeler: [Dugme] = [.tekrarDene]
             if d.eDevlet { if d.bekleniyor { dugmeler.insert(.eDevlet, at: 0) } else { dugmeler.append(.eDevlet) } }
             return .mesaj(baslik: d.bekleniyor ? Yazilar.listeBekleniyor : Yazilar.listeAlinamadi,
@@ -668,7 +669,8 @@ final class Model: ObservableObject {
     }
 
     private func bekleyen(_ d: ListeYok, _ l: Liste, _ il: String?, _ simdi: Date) -> PanelListesi {
-        PanelListesi(baslik: d.bekleniyor ? Yazilar.listeBekleniyor : Yazilar.listeAlinamadi, alt: guncellik(l, il, simdi), listeYok: true)
+        if d.ilKapali { return PanelListesi(baslik: Yazilar.ilListesiYok, alt: Yazilar.ilListesiYokMetin, listeYok: true) }
+        return PanelListesi(baslik: d.bekleniyor ? Yazilar.listeBekleniyor : Yazilar.listeAlinamadi, alt: guncellik(l, il, simdi), listeYok: true)
     }
 
     private func dugmeleriCiz() {

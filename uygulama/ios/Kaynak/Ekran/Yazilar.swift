@@ -35,6 +35,8 @@ enum Yazilar {
 
     static let listeAliniyor = "Liste alınıyor…"
     static let listeBekleniyor = "Bugünün listesi henüz gelmedi"
+    static let ilListesiYok = "Bu ilin listesi henüz yok"
+    static let ilListesiYokMetin = "Aldığımız kaynaklar bu ilin nöbetçi eczanelerini vermiyor. Eczacı odasının sitesine bakın."
     static let listeAlinamadi = "Güncel liste alınamadı"
     static let internetYok = "İnternet bağlantınızı kontrol edip tekrar deneyin."
     static let internetYokBaslik = "İnternet bağlantısı yok"
@@ -52,7 +54,7 @@ enum Yazilar {
     static let uzaklastir = "Uzaklaştır"
 
     static func buAlanda(_ n: Int) -> String { "Bu alanda \(n) nöbetçi eczane" }
-    static let buAlandaYok = "Bu alanda nöbetçi eczane yok."
+    static let buAlandaYok = "Bu alan için listemizde nöbetçi eczane yok."
     static func enYakininiGoster(_ ad: String) -> String { "En yakınını göster: \(ad)" }
     static func enYakinSayi(_ n: Int) -> String { "En yakın \(n) nöbetçi eczane" }
     static let uzaklikKonumdan = "Bulunduğunuz yerden araçla"
@@ -93,6 +95,8 @@ enum Yazilar {
     static let hakkindaUcretsiz = "Bu uygulama ücretsiz ve reklamsızdır. Üyelik istemez, kullanımınızı izlemez."
     static let hakkindaResmiBaslik = "Resmî bir uygulama değildir"
     static let hakkindaResmi = "Bir devlet kurumuna ya da eczacı odasına bağlı değildir. Listede hata olabilir. Gitmeden önce eczaneyi arayın."
+    static let hakkindaKaynakBaslik = "Listenin kaynağı"
+    static let hakkindaKaynak = "Nöbetçi eczaneler, Sağlık Bakanlığı’na bağlı TİTCK’nın e-Devlet’teki sorgusundan ve İzmir Büyükşehir Belediyesi’nin açık verisinden alınır. Bu kaynaklarda bulunmayan illerin listesi yoktur."
     static let hakkindaKonumBaslik = "Konumunuz"
     static let hakkindaKonum = "Araçla kaç km ve kaç dakika olduğunu bulmak için konumunuz Apple’ın harita servisine gönderilir. Bir mahalle seçerseniz onun yeri gönderilir."
     static let aracAnahtari = "Araçla uzaklığı hesapla"
