@@ -1,31 +1,15 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-01T21:07:05+03:00",
- "eczane": 1179,
- "denenen": 5,
- "kabul": [],
- "ret": [
-  {
-   "kod": "bursa",
-   "neden": "bos"
-  },
-  {
-   "kod": "erzincan",
-   "neden": "bos"
-  },
-  {
-   "kod": "kahramanmaras",
-   "neden": "bos"
-  },
-  {
-   "kod": "mardin",
-   "neden": "bos"
-  },
-  {
-   "kod": "mus",
-   "neden": "bos"
-  }
+ "bitti": "2027-01-02T00:28:33+03:00",
+ "eczane": 1123,
+ "denenen": 4,
+ "kabul": [
+  "bursa",
+  "erzincan",
+  "kahramanmaras",
+  "mardin"
  ],
+ "ret": [],
  "engellendi": false,
  "sureDoldu": false
 }
