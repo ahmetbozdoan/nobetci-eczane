@@ -35,6 +35,16 @@ final class DurumTest: XCTestCase {
         XCTAssertEqual(ankara().anaDurum(an("2026-12-29T19:31:00+03:00"), nereden: kizilay, yer: nil, ilKodu: "ankara"), .listeYok(ListeYok(bekleniyor: false, eDevlet: true)))
     }
 
+    func testIlindenKayitYoksaIlceyeNobetciYokDenmez() {
+        func ilce(_ ad: String, _ il: String) -> Yer {
+            Yer(tur: .ilce, ad: ad, ilce: nil, il: il, merkez: Konum(enlem: 39.9, boylam: 32.8), kutu: Kutu(guney: 0, bati: 0, kuzey: 0, dogu: 0))
+        }
+        let l = [eczane()]
+        XCTAssertEqual(l.yerdekiSayi(ilce("Çankaya", "Ankara")), 1)
+        XCTAssertEqual(l.yerdekiSayi(ilce("Mamak", "Ankara")), 0)
+        XCTAssertNil(l.yerdekiSayi(ilce("Erciş", "Van")))
+    }
+
     func testListesiOlmayanIldeKomsuIlinEczanesiGosterilmez() {
         // Gebze'deki eczane Tuzla'ya yakındır; İstanbul'un listesi yokken "en yakın" denirse yanıltır.
         let gebze = eczane("Gebze", konum: Konum(enlem: 40.80, boylam: 29.43), il: "kocaeli")

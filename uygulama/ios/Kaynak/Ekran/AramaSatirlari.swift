@@ -68,16 +68,16 @@ enum AramaSatirlari {
     private static func ilceler(_ y: Yerler, _ il: Yer, _ nobetciler: [Eczane], _ ilSecilir: Bool) -> [AramaSatiri.Tur] {
         let ildeki = nobetciler.filter { il.icerir($0) }
         var l: [AramaSatiri.Tur] = [.baslik(Yazilar.ilIlceleri(il.ad))]
-        if ilSecilir { l.append(.yer(il, ad: Yazilar.ilinTamami(il.ad), ust: nil, sayi: ildeki.count, iner: false, son: false)) }
+        if ilSecilir { l.append(.yer(il, ad: Yazilar.ilinTamami(il.ad), ust: nil, sayi: ildeki.yerdekiSayi(il), iner: false, son: false)) }
         for i in sirala(y.ilceler(il.ad)) {
-            l.append(.yer(i, ad: i.ad, ust: nil, sayi: ildeki.filter { i.icerir($0) }.count, iner: true, son: false))
+            l.append(.yer(i, ad: i.ad, ust: nil, sayi: ildeki.yerdekiSayi(i), iner: true, son: false))
         }
         return l
     }
 
     private static func mahalleler(_ y: Yerler, _ ilce: Yer, _ nobetciler: [Eczane]) -> [AramaSatiri.Tur] {
         var l: [AramaSatiri.Tur] = [.baslik(Yazilar.ilceMahalleleri(ilce.ad))]
-        l.append(.yer(ilce, ad: Yazilar.ilceninTamami(ilce.ad), ust: nil, sayi: nobetciler.filter { ilce.icerir($0) }.count, iner: false, son: false))
+        l.append(.yer(ilce, ad: Yazilar.ilceninTamami(ilce.ad), ust: nil, sayi: nobetciler.yerdekiSayi(ilce), iner: false, son: false))
         for m in sirala(y.mahalleler(ilce.il, ilce.ad)) { l.append(.yer(m, ad: m.ad, ust: nil, sayi: nil, iner: false, son: false)) }
         return l
     }

@@ -31,6 +31,14 @@ private let CEVRE_KM = 25.0
 /// Son güncelleme bundan yeniyse liste "bekleniyor" sayılır, saniye.
 private let TAZE: TimeInterval = 26 * 3600
 
+extension Array where Element == Eczane {
+    /// `yer`deki nöbetçi sayısı. İlinden hiç kayıt yoksa nil: liste yoktur, "nöbetçi yok" demek yanlış olur.
+    func yerdekiSayi(_ yer: Yer) -> Int? {
+        let kod = Yazi.sade(yer.il)
+        return contains { $0.il == kod } ? filter { yer.icerir($0) }.count : nil
+    }
+}
+
 /// Yer listesinde bulunmayan KKTC, bütün olarak seçilebilir.
 let KKTC = Yer(tur: .il, ad: "KKTC", ilce: nil, il: "KKTC", merkez: Konum(enlem: 35.19, boylam: 33.36),
                kutu: Kutu(guney: 34.95, bati: 32.25, kuzey: 35.75, dogu: 34.65))
