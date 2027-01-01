@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { denetle, birlestir, nobetGunu } from '../denetle.mjs';
+import { denetle, birlestir, gunSayisi, nobetGunu } from '../denetle.mjs';
 
 const AKSAM = new Date('2026-12-29T17:30:00+03:00');
 const SABAH = new Date('2026-12-30T09:15:00+03:00');
@@ -78,3 +78,9 @@ test('birleştirme: aynı günde kaynağın çıkardığı eczane düşer', () =
 });
 
 test('nöbet günü başlangıç tarihidir', () => assert.equal(nobetGunu(ecz()), '2026-12-29'));
+
+test('sayı tek nöbet gününündür: gece iki günün listesi birlikte gelebilir', () => {
+  const yarin = { baslangic: '2026-12-30T08:30:00+03:00', bitis: '2026-12-31T08:30:00+03:00' };
+  assert.equal(gunSayisi([ecz(), ecz(), ecz(yarin)]), 2);
+  assert.equal(gunSayisi([]), 0);
+});

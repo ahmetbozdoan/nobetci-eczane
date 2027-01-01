@@ -3,7 +3,7 @@ import path from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
 import { ILLER } from './iller.mjs';
 import { konumuSina } from './konum.mjs';
-import { denetle, birlestir, nobetGunu } from './denetle.mjs';
+import { denetle, birlestir, nobetGunu, gunSayisi } from './denetle.mjs';
 import { cekIl } from './cek.mjs';
 
 const ISTEK_ARASI = 3000;
@@ -39,6 +39,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     // Kapatılan ilin eski kaydı kalırsa sağlık denetimi onun için boşuna uyarır.
     iller: Object.fromEntries(Object.entries(durum.iller).filter(([kod]) => acik.has(kod))),
     konumlar: { ...durum.konumlar },
+    telefonlar: { ...durum.telefonlar },
   };
   const ozet = { denenen: 0, kabul: [], ret: [], engellendi: false, sureDoldu: false };
   const basla = simdi().getTime();
@@ -57,7 +58,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     const onceki = yeni.iller[kod] ?? BOS_IL;
     let sonuc = null;
     try {
-      sonuc = await cek(iller.find((i) => i.kod === kod), { konumlar: yeni.konumlar, yarin, engelli });
+      sonuc = await cek(iller.find((i) => i.kod === kod), { konumlar: yeni.konumlar, telefonlar: yeni.telefonlar, yarin, engelli });
     } catch {
       // Ret nedeni aşağıda "ag" olarak yazılır.
     }
@@ -65,7 +66,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     if (engelli.size === KAYNAK_SAYISI) break;
     const an = simdi();
     const { kabul, neden } = sonuc ? denetle(sonuc, onceki, an) : { kabul: false, neden: 'ag' };
-    const sayi = sonuc?.eczaneler.length ?? 0;
+    const sayi = gunSayisi(sonuc?.eczaneler ?? []);
     if (kabul) {
       ozet.kabul.push(kod);
       yeni.iller[kod] = {

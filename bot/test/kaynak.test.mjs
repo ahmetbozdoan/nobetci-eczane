@@ -24,7 +24,7 @@ function ortam(yanitlar, ek = {}) {
   const cagri = [];
   const beklemeler = [];
   return {
-    cagri, beklemeler, konumlar: {}, yarin: false, engelli: new Set(), esi: () => undefined,
+    cagri, beklemeler, konumlar: {}, telefonlar: {}, yarin: false, engelli: new Set(), esi: () => undefined,
     bekle: async (ms) => { beklemeler.push(ms); },
     fetch: async (url, { method, headers, body }) => {
       cagri.push({ url, method, headers, veri: body && Object.fromEntries(body) });
@@ -144,6 +144,18 @@ test('birleştirme: adı farklı yazılmış aynı adres tek eczanedir', async (
   assert.deepEqual((await cekIl(BAYBURT, o)).eczaneler.map((e) => e.ad), ['Örnek Eczanesi']);
 });
 
+test('birleştirme: adı ve adresi az farklı yazılmış, aynı yerdeki eczane tektir; komşu eczane ayrı kalır', async () => {
+  const ayni = (ad) => nSatir({ ad, adres: 'BAŞKA YAZIM' });
+  for (const ad of ['VERESELİ ÖRNEK', 'ÖRNNEK', 'ÖRNEK ERCZANESİ', 'ECZANE ÖRNEK']) {
+    const o = ortam([nTablo(ayni(ad)), FORM, tablo(satir()), harita('ÖRNEK')]);
+    assert.deepEqual((await cekIl(BAYBURT, o)).eczaneler.map((e) => e.ad), ['Örnek Eczanesi'], ad);
+  }
+  const komsu = ortam([nTablo(ayni('HAYAT')), FORM, tablo(satir()), harita('ÖRNEK')]);
+  assert.equal((await cekIl(BAYBURT, komsu)).eczaneler.length, 2);
+  const uzak = ortam([nTablo(nSatir({ ad: 'VERESELİ ÖRNEK', adres: 'B', lat: '40.35' })), FORM, tablo(satir()), harita('ÖRNEK')]);
+  assert.equal((await cekIl(BAYBURT, uzak)).eczaneler.length, 2);
+});
+
 test('birleştirme: e-Nabız yarın sayfasındaki bugünkü kayıtlar yarına yazılmaz', async () => {
   const yarinki = nSatir({ ad: 'YARIN', adres: 'C', bas: '02-01-2027', bit: '03-01-2027' });
   const o = ortam([nTablo(nSatir()), nTablo(nSatir(), yarinki)], { yarin: true });
@@ -157,6 +169,12 @@ test('birleştirme: bir kaynak düşerse öbürü yeter, geçici hatada 10 saniy
   assert.equal(o.beklemeler[0], 10_000);
   assert.equal(o.engelli.size, 0);
   await assert.rejects(cekIl({ ...BAYBURT, kaynak: 'enabiz' }, ortam([[500], [500]])), /yanıt vermedi/);
+});
+
+test('birleştirme: e-Devlet’ten görülen telefon sonra da kullanılır', async () => {
+  const o = ortam([nTablo(nSatir()), FORM, tablo(satir()), nTablo(nSatir()), FORM, tablo()]);
+  await cekIl(BAYBURT, o);
+  assert.deepEqual((await cekIl(BAYBURT, o)).eczaneler.map((e) => e.tel), ['+904580000000']);
 });
 
 test('birleştirme: engelleyen kaynağa bir daha gidilmez', async () => {

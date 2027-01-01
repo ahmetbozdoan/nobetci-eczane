@@ -1,5 +1,12 @@
 export const nobetGunu = (e) => e.baslangic.slice(0, 10);
 
+/** En kalabalık nöbet gününün kayıt sayısı. Gece yarısından sonra kaynak iki günü birlikte verebilir. */
+export function gunSayisi(eczaneler) {
+  const gunler = new Map();
+  for (const e of eczaneler) gunler.set(nobetGunu(e), (gunler.get(nobetGunu(e)) ?? 0) + 1);
+  return Math.max(0, ...gunler.values());
+}
+
 const suruyor = (e, simdi) => Date.parse(e.bitis) > simdi.getTime();
 
 function ortanca(sayilar) {
@@ -11,11 +18,11 @@ function ortanca(sayilar) {
 /** Bir ilin yeni verisi yayımlanabilir mi? Ret nedeni: bos, gecmis, eksik, az. */
 export function denetle({ eczaneler, atilan }, onceki, simdi) {
   const ret = (neden) => ({ kabul: false, neden });
-  const sayi = eczaneler.length;
+  const sayi = gunSayisi(eczaneler);
   if (sayi === 0) return ret('bos');
   if (!eczaneler.some((e) => suruyor(e, simdi))) return ret('gecmis');
 
-  const cokAtilan = atilan >= 2 && atilan > (sayi + atilan) * 0.1;
+  const cokAtilan = atilan >= 2 && atilan > (eczaneler.length + atilan) * 0.1;
   if (cokAtilan) return ret('eksik');
 
   if (onceki?.sayilar.length && sayi < ortanca(onceki.sayilar) / 2) {
