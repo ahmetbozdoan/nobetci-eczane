@@ -1,138 +1,35 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-01T09:16:42+03:00",
- "eczane": 831,
- "denenen": 82,
+ "bitti": "2027-01-01T09:43:44+03:00",
+ "eczane": 1154,
+ "denenen": 29,
  "kabul": [
-  "adana",
-  "agri",
-  "antalya",
-  "artvin",
-  "bartin",
-  "bayburt",
-  "bilecik",
-  "bitlis",
-  "cankiri",
-  "edirne",
-  "erzurum",
-  "gaziantep",
-  "gumushane",
-  "hakkari",
-  "hatay",
-  "igdir",
-  "izmir",
-  "karabuk",
-  "karaman",
-  "kars",
-  "kastamonu",
-  "kayseri",
-  "kilis",
-  "kirikkale",
-  "kirklareli",
-  "kirsehir",
-  "kocaeli",
-  "konya",
-  "kutahya",
-  "malatya",
-  "manisa",
-  "mersin",
-  "mugla",
-  "nevsehir",
-  "nigde",
-  "ordu",
-  "osmaniye",
-  "rize",
-  "sakarya",
-  "samsun",
-  "siirt",
-  "sinop",
-  "sirnak",
-  "sivas",
-  "tekirdag",
-  "tokat",
-  "trabzon",
-  "tunceli",
-  "usak",
-  "van",
-  "yalova",
-  "yozgat",
-  "zonguldak"
+  "adiyaman",
+  "afyonkarahisar",
+  "aksaray",
+  "amasya",
+  "ankara",
+  "ardahan",
+  "aydin",
+  "balikesir",
+  "batman",
+  "bingol",
+  "bolu",
+  "burdur",
+  "canakkale",
+  "corum",
+  "denizli",
+  "diyarbakir",
+  "duzce",
+  "elazig",
+  "eskisehir",
+  "giresun",
+  "isparta",
+  "sanliurfa"
  ],
  "ret": [
   {
-   "kod": "adiyaman",
-   "neden": "bos"
-  },
-  {
-   "kod": "afyonkarahisar",
-   "neden": "bos"
-  },
-  {
-   "kod": "aksaray",
-   "neden": "bos"
-  },
-  {
-   "kod": "amasya",
-   "neden": "bos"
-  },
-  {
-   "kod": "ankara",
-   "neden": "bos"
-  },
-  {
-   "kod": "ardahan",
-   "neden": "bos"
-  },
-  {
-   "kod": "aydin",
-   "neden": "bos"
-  },
-  {
-   "kod": "balikesir",
-   "neden": "bos"
-  },
-  {
-   "kod": "batman",
-   "neden": "bos"
-  },
-  {
-   "kod": "bingol",
-   "neden": "bos"
-  },
-  {
-   "kod": "bolu",
-   "neden": "bos"
-  },
-  {
-   "kod": "burdur",
-   "neden": "bos"
-  },
-  {
    "kod": "bursa",
-   "neden": "bos"
-  },
-  {
-   "kod": "canakkale",
-   "neden": "bos"
-  },
-  {
-   "kod": "corum",
-   "neden": "bos"
-  },
-  {
-   "kod": "denizli",
-   "neden": "bos"
-  },
-  {
-   "kod": "diyarbakir",
-   "neden": "bos"
-  },
-  {
-   "kod": "duzce",
-   "neden": "bos"
-  },
-  {
-   "kod": "elazig",
    "neden": "bos"
   },
   {
@@ -140,20 +37,8 @@
    "neden": "bos"
   },
   {
-   "kod": "eskisehir",
-   "neden": "bos"
-  },
-  {
-   "kod": "giresun",
-   "neden": "bos"
-  },
-  {
-   "kod": "isparta",
-   "neden": "bos"
-  },
-  {
    "kod": "istanbul",
-   "neden": "bos"
+   "neden": "az"
   },
   {
    "kod": "kahramanmaras",
@@ -166,10 +51,6 @@
   {
    "kod": "mus",
    "neden": "bos"
-  },
-  {
-   "kod": "sanliurfa",
-   "neden": "az"
   },
   {
    "kod": "kktc",
