@@ -96,7 +96,7 @@ enum Yazilar {
     static let hakkindaResmiBaslik = "Resmî bir uygulama değildir"
     static let hakkindaResmi = "Bir devlet kurumuna ya da eczacı odasına bağlı değildir. Listede hata olabilir. Gitmeden önce eczaneyi arayın."
     static let hakkindaKaynakBaslik = "Listenin kaynağı"
-    static let hakkindaKaynak = "Nöbetçi eczaneler, Sağlık Bakanlığı’na bağlı TİTCK’nın e-Devlet’teki sorgusundan ve İzmir Büyükşehir Belediyesi’nin açık verisinden alınır. Bu kaynaklarda bulunmayan illerin listesi yoktur."
+    static let hakkindaKaynak = "Nöbetçi eczaneler, Sağlık Bakanlığı’na bağlı TİTCK’nın e-Devlet’teki sorgusundan ve İzmir, Trabzon, Kayseri ve Denizli büyükşehir belediyelerinin yayınlarından alınır. Bu kaynaklarda bulunmayan illerin listesi yoktur."
     static let hakkindaKonumBaslik = "Konumunuz"
     static let hakkindaKonum = "Araçla kaç km ve kaç dakika olduğunu bulmak için konumunuz Apple’ın harita servisine gönderilir. Bir mahalle seçerseniz onun yeri gönderilir."
     static let aracAnahtari = "Araçla uzaklığı hesapla"
