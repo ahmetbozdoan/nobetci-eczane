@@ -1,11 +1,9 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-01T10:12:39+03:00",
+ "bitti": "2027-01-01T11:12:30+03:00",
  "eczane": 1174,
- "denenen": 7,
- "kabul": [
-  "istanbul"
- ],
+ "denenen": 6,
+ "kabul": [],
  "ret": [
   {
    "kod": "bursa",
