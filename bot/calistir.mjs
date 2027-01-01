@@ -46,7 +46,11 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
   const yarin = turkiye(simdi()).slice(11, 13) >= '17';
   const kodlar = mod === 'eksik' ? eksikIller(durum, iller, simdi()) : acikIller(iller);
 
+  const engelli = new Set();
   for (const kod of kodlar) {
+    const il = iller.find((i) => i.kod === kod);
+    // Botu istemeyen kaynağa bu çalışmada bir daha gidilmez; öbür kaynaklar sürer.
+    if (engelli.has(il.kaynak)) continue;
     if (simdi().getTime() - basla > SURE_SINIRI) {
       ozet.sureDoldu = true;
       break;
@@ -56,11 +60,12 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     const onceki = yeni.iller[kod] ?? BOS_IL;
     let sonuc = null;
     try {
-      sonuc = await cek(iller.find((i) => i.kod === kod), { konumlar: yeni.konumlar, yarin });
+      sonuc = await cek(il, { konumlar: yeni.konumlar, yarin, simdi: simdi() });
     } catch (hata) {
       if (hata instanceof EngelHatasi) {
         ozet.engellendi = true;
-        break;
+        engelli.add(il.kaynak);
+        continue;
       }
     }
     const an = simdi();

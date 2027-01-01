@@ -46,6 +46,21 @@ test('akış: hepsi iyi', async () => {
   assert.equal(durum.iller.a.guncellendi, '2026-12-29T17:30:00+03:00');
 });
 
+test('akış: engel yalnız o kaynağı durdurur', async () => {
+  const { istenen, ozet } = await kos({
+    iller: [IL('a', 'x'), IL('b', 'y'), IL('c', 'x')], yanit: { a: new EngelHatasi('403') },
+  });
+  assert.deepEqual(istenen, ['a', 'b']);
+  assert.deepEqual([ozet.engellendi, ozet.kabul], [true, ['b']]);
+});
+
+test('sağlık: bayat liste sabah boyunca beklenir, sürerse uyarılır', () => {
+  const d = (ustUsteRet) => ({ iller: { a: ilDurumu({ ustUsteRet, sonRet: { neden: 'bayat', sayi: 3 } }) } });
+  const ozet = { denenen: 3, kabul: ['b'], ret: [], engellendi: false, sureDoldu: false };
+  assert.deepEqual(sorunlar(d(5), ozet), []);
+  assert.equal(sorunlar(d(6), ozet).length, 1);
+});
+
 test('akış: engelde toplananlar korunur, kalanlar istenmez', async () => {
   const { durum, ozet, istenen } = await kos({ yanit: { b: new EngelHatasi('403') } });
   assert.deepEqual(istenen, ['a', 'b']);
@@ -134,7 +149,7 @@ test('il tablosu: plakalar ve kaynaklar', () => {
   assert.deepEqual(['adana', 'ankara', 'istanbul', 'mersin', 'zonguldak', 'duzce'].map((k) => il(k).plaka), [1, 6, 34, 33, 67, 81]);
   assert.equal(new Set(ILLER.map((i) => i.plaka)).size, 82);
   assert.equal(ILLER.filter((i) => i.kaynak === 'edevlet').length, 54);
-  assert.deepEqual(['izmir', 'istanbul', 'kktc'].map((k) => il(k).kaynak), ['izmir', 'yok', 'yok']);
+  assert.deepEqual(['izmir', 'trabzon', 'kayseri', 'denizli', 'istanbul', 'kktc'].map((k) => il(k).kaynak), ['izmir', 'trabzon', 'kayseri', 'denizli', 'yok', 'yok']);
 });
 
 test('eksik iller', () => {

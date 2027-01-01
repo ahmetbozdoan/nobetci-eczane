@@ -23,13 +23,17 @@ sivas tekirdag tokat trabzon tunceli sanliurfa usak van yozgat zonguldak aksaray
 batman sirnak bartin ardahan igdir yalova karabuk kilis osmaniye duzce`.trim().split(/\s+/);
 
 // e-Devlet'teki TİTCK sorgusu bu iller için "bulunamadı" diyor (1 Ocak 2027'de bütün iller denendi).
-// Uygulama bu illerde listenin olmadığını söyler. e-Devlet vermeye başlarsa il buradan çıkarılır.
+// Belediyesi de yayımlamıyorsa
+// uygulama bu illerde listenin olmadığını söyler. e-Devlet vermeye başlarsa il buradan çıkarılır.
 const LISTESIZ = new Set(`
-artvin aydin bitlis burdur bursa denizli edirne eskisehir hakkari istanbul kayseri kirsehir konya malatya mus
-ordu rize trabzon sanliurfa van zonguldak batman sirnak bartin yalova kilis kktc`.trim().split(/\s+/));
+artvin aydin bitlis burdur bursa edirne eskisehir hakkari istanbul kirsehir konya malatya mus
+ordu rize sanliurfa van zonguldak batman sirnak bartin yalova kilis kktc`.trim().split(/\s+/));
+
+// Listesini belediyesinin yayımladığı iller; kaynak adı il koduyla aynıdır.
+const BELEDIYELER = new Set(['izmir', 'trabzon', 'kayseri', 'denizli']);
 
 const kaynak = (kod) => {
-  if (kod === 'izmir') return 'izmir';
+  if (BELEDIYELER.has(kod)) return kod;
   return LISTESIZ.has(kod) ? 'yok' : 'edevlet';
 };
 

@@ -8,12 +8,20 @@ function ortanca(sayilar) {
   return s.length % 2 ? s[orta] : (s[orta - 1] + s[orta]) / 2;
 }
 
-/** Bir ilin yeni verisi yayımlanabilir mi? Ret nedeni: bos, gecmis, eksik, az. */
-export function denetle({ eczaneler, atilan, telsiz }, onceki, simdi) {
+/** Bir ilin yeni verisi yayımlanabilir mi? Ret nedeni: bos, gecmis, bayat, eksik, az. */
+export function denetle({ eczaneler, atilan, telsiz, tarihsiz }, onceki, simdi) {
   const ret = (neden) => ({ kabul: false, neden });
   const sayi = eczaneler.length;
   if (sayi === 0) return ret('bos');
   if (!eczaneler.some((e) => suruyor(e, simdi))) return ret('gecmis');
+
+  // Gününü yazmayan kaynak sabah hâlâ dünün listesini gösteriyor olabilir: dünküyle aynıysa beklenir.
+  if (tarihsiz) {
+    const ad = (e) => `${e.ilce}|${e.ad}`;
+    const gun = nobetGunu(eczaneler[0]);
+    const dunku = new Set((onceki?.eczaneler ?? []).filter((e) => nobetGunu(e) < gun).map(ad));
+    if (eczaneler.every((e) => dunku.has(ad(e)))) return ret('bayat');
+  }
 
   // Telefonsuz eczane yine işe yarar; ama çoğunluk telefonsuzsa sayfanın biçimi değişmiştir.
   const cokAtilan = atilan >= 2 && atilan > (sayi + atilan) * 0.1;

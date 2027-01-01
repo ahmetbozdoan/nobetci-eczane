@@ -84,3 +84,17 @@ test('birleştirme: aynı günde kaynağın çıkardığı eczane düşer', () =
 });
 
 test('nöbet günü başlangıç tarihidir', () => assert.equal(nobetGunu(ecz()), '2026-12-29'));
+
+test('gününü yazmayan kaynak dünün listesini veriyorsa bayat', () => {
+  const bugun = { baslangic: '2026-12-30T18:00:00+03:00', bitis: '2026-12-31T08:30:00+03:00' };
+  const dun = once(null, [ecz({ ad: 'E0' }), ecz({ ad: 'E1' })]);
+  const yeni = (n, tarihsiz) => ({ ...sonuc(n, { ek: bugun }), tarihsiz });
+  const dene = (s, o) => denetle(s, { ...o, sayilar: [] }, SABAH);
+  // sonuc() adı ek'ten önce yazar; kayıtlar E0, E1, E2 adını alır.
+  assert.deepEqual(dene(yeni(2, true), dun), ret('bayat'));
+  assert.deepEqual(dene(yeni(3, true), dun), KABUL);
+  assert.deepEqual(dene(yeni(2, false), dun), KABUL);
+  assert.deepEqual(dene(yeni(2, true), once(null, [])), KABUL);
+  // Aynı gün yeniden sorulunca liste elbette aynıdır.
+  assert.deepEqual(dene(yeni(2, true), once(null, [ecz({ ad: 'E0', ...bugun }), ecz({ ad: 'E1', ...bugun })])), KABUL);
+});
