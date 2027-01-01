@@ -1,31 +1,10 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-01T09:43:44+03:00",
- "eczane": 1154,
- "denenen": 29,
+ "bitti": "2027-01-01T10:12:39+03:00",
+ "eczane": 1174,
+ "denenen": 7,
  "kabul": [
-  "adiyaman",
-  "afyonkarahisar",
-  "aksaray",
-  "amasya",
-  "ankara",
-  "ardahan",
-  "aydin",
-  "balikesir",
-  "batman",
-  "bingol",
-  "bolu",
-  "burdur",
-  "canakkale",
-  "corum",
-  "denizli",
-  "diyarbakir",
-  "duzce",
-  "elazig",
-  "eskisehir",
-  "giresun",
-  "isparta",
-  "sanliurfa"
+  "istanbul"
  ],
  "ret": [
   {
@@ -35,10 +14,6 @@
   {
    "kod": "erzincan",
    "neden": "bos"
-  },
-  {
-   "kod": "istanbul",
-   "neden": "az"
   },
   {
    "kod": "kahramanmaras",
