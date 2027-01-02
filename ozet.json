@@ -1,18 +1,20 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-02T13:12:29+03:00",
- "eczane": 1151,
- "denenen": 5,
- "kabul": [],
+ "bitti": "2027-01-02T16:29:30+03:00",
+ "eczane": 1257,
+ "denenen": 13,
+ "kabul": [
+  "bitlis",
+  "edirne",
+  "eskisehir",
+  "hakkari",
+  "kilis",
+  "malatya",
+  "van",
+  "zonguldak",
+  "kktc"
+ ],
  "ret": [
-  {
-   "kod": "edirne",
-   "neden": "bos"
-  },
-  {
-   "kod": "eskisehir",
-   "neden": "bos"
-  },
   {
    "kod": "istanbul",
    "neden": "ilce"
@@ -20,6 +22,10 @@
   {
    "kod": "kirsehir",
    "neden": "ilce"
+  },
+  {
+   "kod": "mus",
+   "neden": "bos"
   },
   {
    "kod": "sanliurfa",
