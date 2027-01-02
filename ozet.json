@@ -1,8 +1,8 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-02T11:12:16+03:00",
- "eczane": 1189,
- "denenen": 2,
+ "bitti": "2027-01-02T13:12:29+03:00",
+ "eczane": 1151,
+ "denenen": 5,
  "kabul": [],
  "ret": [
   {
@@ -12,6 +12,18 @@
   {
    "kod": "eskisehir",
    "neden": "bos"
+  },
+  {
+   "kod": "istanbul",
+   "neden": "ilce"
+  },
+  {
+   "kod": "kirsehir",
+   "neden": "ilce"
+  },
+  {
+   "kod": "sanliurfa",
+   "neden": "ilce"
   }
  ],
  "engellendi": false,
