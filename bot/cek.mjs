@@ -1,7 +1,9 @@
+import { denetle } from './denetle.mjs';
 import { edevletCek } from './edevlet.mjs';
 import { enabizCek } from './enabiz.mjs';
 import { EngelHatasi } from './iste.mjs';
 import { sade } from './konum.mjs';
+import { yedekCek } from './yedek.mjs';
 
 const harf = (s) => sade(s).replace(/eczane(si)?| /g, '');
 const ayniAd = (e) => `${harf(e.ilce)}|${harf(e.ad)}`;
@@ -57,7 +59,7 @@ async function sor(ad, cek, il, ortam) {
  * e-Nabız konumu, e-Devlet telefonu verir; ikisinde de bulunmayan eczaneler olduğu için listeler birleştirilir.
  * Biri yanıt vermezse öbürü yeter.
  */
-export async function cekIl(il, ortam) {
+async function resmiCek(il, ortam) {
   const enabiz = await sor('enabiz', enabizCek, il, ortam);
   const nabizda = [...(enabiz?.eczaneler ?? []), ...(enabiz?.yarin ?? [])];
   const adla = new Map(nabizda.map((e) => [ayniAd(e), e]));
@@ -65,7 +67,7 @@ export async function cekIl(il, ortam) {
   const esi = (e) => adla.get(ayniAd(e)) ?? adresle.get(ayniAdres(e));
 
   const edevlet = il.kaynak === 'edevlet' ? await sor('edevlet', edevletCek, il, { ...ortam, esi }) : null;
-  if (!enabiz && !edevlet) throw new Error('iki kaynak da yanıt vermedi');
+  if (!enabiz && !edevlet) return null;
 
   const devlette = [...(edevlet?.eczaneler ?? []), ...(edevlet?.yarin ?? [])];
   const eslesen = new Set(devlette.map(esi));
@@ -82,4 +84,15 @@ export async function cekIl(il, ortam) {
     atilan: (enabiz?.atilan ?? 0) + (edevlet?.atilan ?? 0),
     yarin: birlesik('yarin').filter((e) => !bugunku.has(`${ayniAd(e)}|${e.bitis}`)),
   };
+}
+
+/** Resmî liste tek başına yayımlanamıyorsa (boş, bitmiş, ilçeleri eksik) yedek kaynağa bakılır; o daha iyi değilse resmî liste kalır. */
+export async function cekIl(il, ortam) {
+  const yeter = (s) => s && denetle(s, null, ortam.simdi(), il.ilceSayisi).kabul;
+  const resmi = il.kaynak === 'yedek' ? null : await resmiCek(il, ortam);
+  if (yeter(resmi)) return resmi;
+  const yedek = await sor('yedek', yedekCek, il, ortam);
+  if (!resmi && !yedek) throw new Error('hiçbir kaynak yanıt vermedi');
+  if (!resmi) return yedek;
+  return yeter(yedek) ? { ...yedek, yarin: resmi.yarin } : resmi;
 }

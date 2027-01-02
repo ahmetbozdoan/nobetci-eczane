@@ -10,7 +10,7 @@ const ISTEK_ARASI = 3000;
 // İş akışının 65 dakikalık sınırından önce durup toplananı kaydetmek için. Olağan çalışma çok daha kısadır;
 // uzayan, konumu henüz bilinmeyen eczanelerin tek tek sorulduğu ilk haftalardır.
 const SURE_SINIRI = 50 * 60_000;
-const KAYNAK_SAYISI = 2;
+const KAYNAK_SAYISI = 3;
 const BOS_IL = { guncellendi: null, sayilar: [], ustUsteRet: 0, sonRet: null, azSayi: null, eczaneler: [] };
 
 /** Makinenin saat diliminden bağımsız Türkiye saati: 2026-12-29T17:30:00+03:00 */
@@ -131,7 +131,7 @@ if (import.meta.main) {
   fs.mkdirSync(klasor, { recursive: true });
   const { durum, ozet } = await calistir({
     mod, durum: durumOku(klasor), iller: ILLER, bekle, simdi: () => new Date(),
-    cek: (il, ek) => cekIl(il, { fetch, bekle, ...ek }),
+    cek: (il, ek) => cekIl(il, { fetch, bekle, simdi: () => new Date(), ...ek }),
   });
   const api = apiUret(durum, ILLER, new Date());
   yaz(klasor, 'durum.json', durum, 1);

@@ -4,6 +4,7 @@ import { cekIl } from '../cek.mjs';
 import { edevletCek, konumAnahtari, tabloOku } from '../edevlet.mjs';
 import { enabizOku } from '../enabiz.mjs';
 import { EngelHatasi } from '../iste.mjs';
+import { yedekOku } from '../yedek.mjs';
 import { basHarf, eczaneAdi, telefon } from '../metin.mjs';
 
 // Örnek kayıtlar uydurmadır; biçim kaynaktaki gibidir (kapanmayan hücreler dahil).
@@ -25,6 +26,7 @@ function ortam(yanitlar, ek = {}) {
   const beklemeler = [];
   return {
     cagri, beklemeler, konumlar: {}, telefonlar: {}, yarin: false, engelli: new Set(), esi: () => undefined,
+    simdi: () => new Date('2027-01-01T12:00:00+03:00'),
     bekle: async (ms) => { beklemeler.push(ms); },
     fetch: async (url, { method, headers, body }) => {
       cagri.push({ url, method, headers, veri: body && Object.fromEntries(body) });
@@ -183,6 +185,54 @@ test('birleştirme: engelleyen kaynağa bir daha gidilmez', async () => {
   assert.deepEqual([...o.engelli], ['enabiz']);
   await cekIl(BAYBURT, o);
   assert.equal(o.cagri.filter((c) => c.url.includes('enabiz')).length, 1);
+});
+
+const yKayit = (ek = {}) => ({
+  '@type': 'Pharmacy', name: 'Yedek Eczanesi', telephone: '+904320000000', geo: { latitude: 38.5, longitude: 43.4 },
+  address: { streetAddress: 'Deneme Mah. No:1', addressLocality: 'İpekyolu', addressRegion: 'Bayburt' },
+  openingHoursSpecification: { validFrom: '2027-01-01T08:30:00+03:00', validThrough: '2027-01-02T08:30:00+03:00' }, ...ek,
+});
+const ySayfa = (...k) => `<script type="application/ld+json">${JSON.stringify({ '@graph': k })}</script>`;
+const VAN = { kod: 'bayburt', plaka: 69, kaynak: 'yedek' };
+
+test('yedek: kayıt çevrilir; başka ilin, saati bozuk ve adsız kayıt atılır', () => {
+  const { eczaneler, atilan } = yedekOku(ySayfa(yKayit(), yKayit({ name: '' }), yKayit({ address: { addressRegion: 'Van' } }),
+    yKayit({ openingHoursSpecification: { validFrom: '2027-01-01T08:30:00', validThrough: '2027-01-02T08:30:00' } }),
+    yKayit({ geo: null, telephone: null, address: { addressLocality: '' } })), 'bayburt');
+  assert.deepEqual(eczaneler[0], {
+    il: 'bayburt', ilce: 'İpekyolu', ad: 'Yedek Eczanesi', adres: 'Deneme Mah. No:1', tel: '+904320000000', enlem: 38.5, boylam: 43.4,
+    baslangic: '2027-01-01T08:30:00+03:00', bitis: '2027-01-02T08:30:00+03:00',
+  });
+  assert.deepEqual([eczaneler.length, atilan, eczaneler[1].ilce, eczaneler[1].tel, eczaneler[1].enlem], [2, 3, 'Merkez', null, null]);
+});
+
+test('yedek: resmî kaynakta olmayan il yalnız yedekten okunur', async () => {
+  const o = ortam([ySayfa(yKayit())]);
+  assert.deepEqual((await cekIl(VAN, o)).eczaneler.map((e) => e.ad), ['Yedek Eczanesi']);
+  assert.deepEqual(o.cagri.map((c) => c.url), ['https://nobetcieczane.org/bayburt']);
+  await assert.rejects(cekIl(VAN, ortam([[302, '', { location: '/van' }], 'x', [302, '', { location: '/van' }], 'x'])), /yanıt vermedi/);
+});
+
+test('yedek: resmî liste boş, bitmiş ya da ilçeleri eksikse yedek kullanılır; yeterliyse siteye gidilmez', async () => {
+  const il = { ...BAYBURT, kaynak: 'enabiz' };
+  const adlar = async (o, i = il) => (await cekIl(i, o)).eczaneler.map((e) => e.ad);
+  assert.deepEqual(await adlar(ortam([nTablo(), ySayfa(yKayit())])), ['Yedek Eczanesi']);
+  assert.deepEqual(await adlar(ortam([nTablo(nSatir({ bas: '30-12-2026', bit: '31-12-2026' })), ySayfa(yKayit())])), ['Yedek Eczanesi']);
+  assert.deepEqual(await adlar(ortam([[500], [500], ySayfa(yKayit())])), ['Yedek Eczanesi']);
+  const ikinci = yKayit({ name: 'İkinci Eczanesi', address: { addressLocality: 'Demirözü' } });
+  const dort = yKayit({ name: 'Üçüncü Eczanesi', address: { addressLocality: 'Aydıntepe' } });
+  assert.equal((await adlar(ortam([nTablo(nSatir()), ySayfa(yKayit(), ikinci, dort)]), { ...il, ilceSayisi: 5 })).length, 3);
+  const yeter = ortam([nTablo(nSatir())]);
+  assert.deepEqual(await adlar(yeter), ['Örnek Eczanesi']);
+  assert.equal(yeter.cagri.length, 1);
+});
+
+test('yedek: o da eksikse ya da yanıt vermezse resmî liste kalır', async () => {
+  const il = { ...BAYBURT, kaynak: 'enabiz', ilceSayisi: 5 };
+  for (const y of [[ySayfa(yKayit())], [[403]]]) {
+    const o = ortam([nTablo(nSatir()), ...y]);
+    assert.deepEqual((await cekIl(il, o)).eczaneler.map((e) => e.ad), ['Örnek Eczanesi']);
+  }
 });
 
 test('metin: Türkçe büyük harf, ad ve telefon', () => {

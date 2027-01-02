@@ -27,22 +27,22 @@ const YALNIZ_ENABIZ = new Set(`
 artvin aydin burdur bursa denizli edirne eskisehir istanbul izmir kayseri kirsehir konya ordu rize trabzon
 sanliurfa batman sirnak bartin yalova`.trim().split(/\s+/));
 
-// Bu iller iki kaynakta da boş. Uygulama bu illerde listenin olmadığını söyler. Kaynaklar vermeye başlarsa il buradan çıkarılır.
-const LISTESIZ = new Set('bitlis hakkari malatya mus van zonguldak kilis kktc'.split(' '));
+// Bu iller iki resmî kaynakta da boş (2 Ocak 2027'de yeniden denendi); yalnız yedek kaynaktan okunur (yedek.mjs).
+const YALNIZ_YEDEK = new Set('bitlis hakkari malatya mus van zonguldak kilis kktc'.split(' '));
 
-// Tam listede nöbet görünen ilçe sayısı (30 Aralık 2026, Niğde 2 Ocak 2027). Küçük ilçelerde nöbet tutulmayabildiği için
+// Tam listede nöbet görünen ilçe sayısı (30 Aralık 2026, Niğde ve KKTC 2 Ocak 2027). Küçük ilçelerde nöbet tutulmayabildiği için
 // ilin bütün ilçelerinden azdır. Yarısından azı gelirse liste eksik sayılır (denetle.mjs).
 const ILCE_SAYILARI = Object.fromEntries(`
 adana:15 adiyaman:6 afyonkarahisar:13 agri:8 aksaray:7 amasya:7 ankara:20 antalya:17 ardahan:4 artvin:9 aydin:17
-balikesir:19 bartin:3 batman:5 bayburt:2 bilecik:6 bingol:4 bolu:6 burdur:6 bursa:17 canakkale:12 cankiri:12
+balikesir:19 bartin:3 batman:5 bayburt:2 bilecik:6 bingol:4 bitlis:7 bolu:6 burdur:6 bursa:17 canakkale:12 cankiri:12
 corum:14 denizli:16 diyarbakir:16 duzce:8 edirne:9 elazig:6 erzincan:6 erzurum:17 eskisehir:9 gaziantep:8
-giresun:13 gumushane:6 hatay:15 igdir:3 isparta:7 istanbul:39 izmir:28 kahramanmaras:11 karabuk:5 karaman:6
-kars:7 kastamonu:20 kayseri:3 kirikkale:5 kirklareli:6 kirsehir:3 kocaeli:12 konya:21 kutahya:11 manisa:17
-mardin:9 mersin:12 mugla:13 nevsehir:8 nigde:6 ordu:14 osmaniye:5 rize:5 sakarya:15 samsun:17 sanliurfa:13
-siirt:6 sinop:7 sirnak:6 sivas:13 tekirdag:10 tokat:9 trabzon:15 tunceli:3 usak:6 yalova:4 yozgat:13`.trim().split(/\s+/).map((s) => s.split(':')).map(([kod, n]) => [kod, Number(n)]));
+giresun:13 gumushane:6 hakkari:4 hatay:15 igdir:3 isparta:7 istanbul:39 izmir:28 kahramanmaras:11 karabuk:5 karaman:6
+kars:7 kastamonu:20 kayseri:3 kilis:1 kirikkale:5 kirklareli:6 kirsehir:3 kocaeli:12 konya:21 kktc:9 kutahya:11 malatya:11 manisa:17
+mardin:9 mersin:12 mugla:13 mus:5 nevsehir:8 nigde:6 ordu:14 osmaniye:5 rize:5 sakarya:15 samsun:17 sanliurfa:13
+siirt:6 sinop:7 sirnak:6 sivas:13 tekirdag:10 tokat:9 trabzon:15 tunceli:3 usak:6 van:11 yalova:4 yozgat:13 zonguldak:8`.trim().split(/\s+/).map((s) => s.split(':')).map(([kod, n]) => [kod, Number(n)]));
 
 const kaynak = (kod) => {
-  if (LISTESIZ.has(kod)) return 'yok';
+  if (YALNIZ_YEDEK.has(kod)) return 'yedek';
   return YALNIZ_ENABIZ.has(kod) ? 'enabiz' : 'edevlet';
 };
 

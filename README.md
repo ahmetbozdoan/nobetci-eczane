@@ -7,12 +7,13 @@ Reklamsız, ücretsiz nöbetçi eczane uygulaması. Şu an yalnızca veriyi topl
 
 ## Bot
 
-Listeyi yalnız iki resmî kaynaktan okur: e-Nabız (konumları verir) ve e-Devlet'teki TİTCK sorgusu (telefonları verir).
-İkisini birleştirir, denetler ve tek JSON dosyası üretir. 7 il ve KKTC iki kaynakta da yoktur (`bot/iller.mjs`). npm bağımlılığı yok, Node.js 24 yeter.
+Listeyi iki resmî kaynaktan okur: e-Nabız (konumları verir) ve e-Devlet'teki TİTCK sorgusu (telefonları verir).
+İkisini birleştirir, denetler ve tek JSON dosyası üretir. İkisinin vermediği 7 il ve KKTC ile o gün boş ya da eksik verdikleri iller
+`nobetcieczane.org` sitesinden tamamlanır (`bot/yedek.mjs`). npm bağımlılığı yok, Node.js 24 yeter.
 
 ```
 npm test
-node bot/calistir.mjs tam veri     # 74 il
+node bot/calistir.mjs tam veri     # 81 il ve KKTC
 node bot/calistir.mjs eksik veri   # yalnız yenilenmemiş iller
 node bot/saglik.mjs veri           # sorun varsa yazar, 1 ile çıkar
 ```
