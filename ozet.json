@@ -1,17 +1,16 @@
 {
  "mod": "eksik",
- "bitti": "2027-01-02T09:42:47+03:00",
- "eczane": 1198,
- "denenen": 5,
- "kabul": [
-  "eskisehir",
-  "istanbul",
-  "mardin",
-  "sanliurfa"
- ],
+ "bitti": "2027-01-02T10:13:48+03:00",
+ "eczane": 1189,
+ "denenen": 2,
+ "kabul": [],
  "ret": [
   {
    "kod": "edirne",
+   "neden": "bos"
+  },
+  {
+   "kod": "eskisehir",
    "neden": "bos"
   }
  ],
