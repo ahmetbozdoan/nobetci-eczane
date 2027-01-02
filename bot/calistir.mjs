@@ -3,7 +3,7 @@ import path from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
 import { ILLER } from './iller.mjs';
 import { konumuSina } from './konum.mjs';
-import { denetle, birlestir, nobetGunu, gunSayisi } from './denetle.mjs';
+import { denetle, birlestir, nobetGunu, gunSayisi, ilceEksik } from './denetle.mjs';
 import { cekIl } from './cek.mjs';
 
 const ISTEK_ARASI = 3000;
@@ -35,9 +35,12 @@ export function eksikIller(durum, iller, simdi) {
 
 export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
   const acik = new Set(acikIller(iller));
+  const ilceSayisi = Object.fromEntries(iller.map((i) => [i.kod, i.ilceSayisi]));
   const yeni = {
     // Kapatılan ilin eski kaydı kalırsa sağlık denetimi onun için boşuna uyarır.
-    iller: Object.fromEntries(Object.entries(durum.iller).filter(([kod]) => acik.has(kod))),
+    // Önceden saklanmış eksik liste de boşaltılır: yayımlanmaz, il yeniden istenir.
+    iller: Object.fromEntries(Object.entries(durum.iller).filter(([kod]) => acik.has(kod))
+      .map(([kod, il]) => [kod, ilceEksik(il.eczaneler, ilceSayisi[kod]) ? { ...il, eczaneler: [] } : il])),
     konumlar: { ...durum.konumlar },
     telefonlar: { ...durum.telefonlar },
   };
@@ -45,7 +48,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
   const basla = simdi().getTime();
   // Yarının listesi akşam istenir: sabahki çalışma onu zaten "bugün" olarak alır.
   const yarin = turkiye(simdi()).slice(11, 13) >= '17';
-  const kodlar = mod === 'eksik' ? eksikIller(durum, iller, simdi()) : acikIller(iller);
+  const kodlar = mod === 'eksik' ? eksikIller(yeni, iller, simdi()) : acikIller(iller);
 
   const engelli = new Set();
   for (const kod of kodlar) {
@@ -65,9 +68,10 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
     ozet.engellendi = engelli.size > 0;
     if (engelli.size === KAYNAK_SAYISI) break;
     const an = simdi();
-    const { kabul, neden } = sonuc ? denetle(sonuc, onceki, an) : { kabul: false, neden: 'ag' };
+    const { kabul, neden } = sonuc ? denetle(sonuc, onceki, an, ilceSayisi[kod]) : { kabul: false, neden: 'ag' };
     const sayi = gunSayisi(sonuc?.eczaneler ?? []);
     if (kabul) {
+      const yarinki = ilceEksik(sonuc.yarin, ilceSayisi[kod]) ? [] : sonuc.yarin;
       ozet.kabul.push(kod);
       yeni.iller[kod] = {
         guncellendi: turkiye(an),
@@ -75,7 +79,7 @@ export async function calistir({ mod, durum, iller, cek, bekle, simdi }) {
         ustUsteRet: 0,
         sonRet: null,
         azSayi: null,
-        eczaneler: birlestir(onceki.eczaneler, [...sonuc.eczaneler, ...sonuc.yarin].map(konumuSina), an),
+        eczaneler: birlestir(onceki.eczaneler, [...sonuc.eczaneler, ...yarinki].map(konumuSina), an),
       };
     } else {
       ozet.ret.push({ kod, neden });

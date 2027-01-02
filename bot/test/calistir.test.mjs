@@ -211,3 +211,33 @@ test('durum dosyası: yoksa boş başlar, bozuksa hata verir', () => {
     fs.rmSync(klasor, { recursive: true });
   }
 });
+
+const IKI_ILCE = [ecz({ ilce: 'x', ad: 'E1' }), ecz({ ilce: 'y', ad: 'E2' })];
+const DORT_ILCELI = [{ ...IL('b'), ilceSayisi: 4 }];
+
+test('akış: kayıtta kalmış eksik ilçeli liste yayımlanmaz ve il yeniden istenir', async () => {
+  const b = ilDurumu({ guncellendi: '2026-12-29T17:20:00+03:00', sayilar: [1], eczaneler: [ecz()] });
+  const { durum, ozet, istenen } = await kos({ iller: DORT_ILCELI, mod: 'eksik', durum: { iller: { b } }, yanit: { b: liste(1) } });
+  assert.deepEqual(istenen, ['b']);
+  assert.deepEqual(ozet.ret, [{ kod: 'b', neden: 'ilce' }]);
+  assert.deepEqual(apiUret(durum, DORT_ILCELI, AKSAM).eczaneler, []);
+});
+
+test('akış: tam liste eksik ilçeli yeni liste yüzünden silinmez', async () => {
+  const b = ilDurumu({ eczaneler: IKI_ILCE });
+  const { durum } = await kos({ iller: DORT_ILCELI, durum: { iller: { b } }, yanit: { b: liste(1) } });
+  assert.equal(durum.iller.b.eczaneler.length, 2);
+});
+
+test('akış: yarının listesi eksik ilçeliyse yalnız bugün saklanır', async () => {
+  const yarinki = { baslangic: '2026-12-30T19:00:00+03:00', bitis: '2026-12-31T08:30:00+03:00' };
+  const sakla = async (yarin) => (await kos({ iller: DORT_ILCELI, yanit: { b: { eczaneler: IKI_ILCE, atilan: 0, yarin } } })).durum.iller.b.eczaneler.length;
+  assert.equal(await sakla([ecz(yarinki)]), 2);
+  assert.equal(await sakla(IKI_ILCE.map((e) => ({ ...e, ...yarinki }))), 4);
+});
+
+test('listesi olan her ilin nöbet tutulan ilçe sayısı bellidir', () => {
+  const acik = ILLER.filter((i) => i.kaynak !== 'yok');
+  assert.deepEqual(acik.filter((i) => !(i.ilceSayisi > 0)).map((i) => i.kod), []);
+  assert.equal(ILLER.find((i) => i.kod === 'istanbul').ilceSayisi, 39);
+});

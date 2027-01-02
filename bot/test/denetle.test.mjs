@@ -84,3 +84,18 @@ test('sayı tek nöbet gününündür: gece iki günün listesi birlikte gelebil
   assert.equal(gunSayisi([ecz(), ecz(), ecz(yarin)]), 2);
   assert.equal(gunSayisi([]), 0);
 });
+
+const ilceli = (...ilceler) => ({ eczaneler: ilceler.map((ilce, i) => ecz({ ilce, ad: `E${i}` })), atilan: 0 });
+
+test('nöbet tutulan ilçelerin yarısından azı gelirse reddedilir, yarısı yeter', () => {
+  assert.deepEqual(denetle(ilceli('Meram', 'Selçuklu'), undefined, AKSAM, 5), ret('ilce'));
+  assert.deepEqual(denetle(ilceli('Meram', 'Selçuklu', 'Karatay'), undefined, AKSAM, 6), KABUL);
+});
+
+test('aynı ilçenin iki yazımı bir sayılır', () => {
+  assert.deepEqual(denetle(ilceli('Meram', 'MERAM', 'meram'), undefined, AKSAM, 6), ret('ilce'));
+});
+
+test('eksik ilçeli liste ikinci kez aynı gelse de kabul edilmez', () => {
+  assert.deepEqual(denetle(ilceli('Meram', 'Selçuklu'), once(2, []), AKSAM, 39), ret('ilce'));
+});
